@@ -1,26 +1,23 @@
 {
-  "name": "home-iot-api",
-  "version": "1.0.0",
-  "description": "The API for the EatBacon IOT project",
-  "main": "index.js",
-  "scripts": {
-    "prestart": "npm install",
-    "start": "node index.js"
-  },
-  "keywords": [
-    "swagger"
-  ],
-  "license": "Unlicense",
+  "name": "olimpo-api",
+  "version": "1.1.0",
+  "description": "Catálogo de mitología y batallas",
   "private": true,
+  "license": "Unlicense",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env index.js",
+    "demo": "node index.js --demo",
+    "test": "node --test"
+  },
   "dependencies": {
-    "connect": "^3.2.0",
-    "cors": "^2.8.5",
-    "express": "^4.21.1",
-    "js-yaml": "^3.3.0",
-    "mysql2": "^3.11.3",
-    "oas3-tools": "^2.2.3",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "mysql2": "^3.27.0",
+    "helmet": "^8.1.0",
     "swagger-ui-express": "^5.0.1",
-    "yamljs": "^0.3.0"
+    "yaml": "^2.8.2"
   }
 }
-

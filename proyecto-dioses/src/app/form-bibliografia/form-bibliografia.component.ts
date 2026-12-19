@@ -1,74 +1,28 @@
-import { Component, OnInit } from '@angular/core';
-import { DiosService } from '../services/dios.service';
-import { Bibliografia } from '../Modelos/dios.model';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
-import { ModalService } from '../services/modal.service';
+import { EditorFicha } from '../dios/editor-ficha';
+import { Bibliografia } from '../Modelos/dios.model';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-form-bibliografia',
   standalone: true,
-  imports: [CommonModule, FormsModule],  // Asegúrate de importar CommonModule y FormsModule
-  templateUrl: './form-bibliografia.component.html',
-  styleUrls: ['./form-bibliografia.component.css']
+  imports: [FormsModule],
+  templateUrl: './form-bibliografia.component.html'
 })
-export class FormBibliografiaComponent implements OnInit {
-  referencia : any;
-  bibliografiaId: number | null = null; // ID de la bibliografia
-  diosId: number = 0;
+export class FormBibliografiaComponent extends EditorFicha<Bibliografia> {
+  referencia = this.registro?.Referencia ?? '';
 
-  constructor(
-    private route: ActivatedRoute,
-    private diosService: DiosService,
-    private router: Router,
-    private modalService: ModalService
-  ) {}
-
-  ngOnInit(): void {
-    console.log('Init Bibliografia Form');
-    // Si lo abrimos como modal capturamos el dato así
-    const datos = this.modalService.obtenerDatos();
-    if (datos && datos.bibliografiaId) {
-      this.bibliografiaId = datos.bibliografiaId;
-      this.loadBibliografia();
-    }
-    if (datos && datos.diosId) {
-      this.diosId = parseInt(datos.diosId as any);
-    }
-    console.log(datos);
-
+  get valido(): boolean {
+    return !!this.referencia.trim();
   }
 
-  cerrarModal(): void {
-    this.modalService.cerrarModal();
-  }
-
-  loadBibliografia(): void {
-    this.diosService.getBibliografiaById(parseInt(this.bibliografiaId as any)).subscribe((data) => {
-      this.diosId = data.DiosId;
-      this.referencia = data.Referencia;
-    });
-  }
-
-  saveBibliografia(): void {
-    if (!this.bibliografiaId) {
-      // Crear nueva bibliografía
-      this.diosService.addBibliografia({
-        Referencia: this.referencia,
-        DiosId: this.diosId,
-      }).subscribe(() => {
-        this.cerrarModal();
-      });
-    } else {
-      // Actualizar bibliografía existente
-      this.diosService.updateBibliografia({
-        BibliografiaId: this.bibliografiaId,
-        Referencia: this.referencia,
-        DiosId: this.diosId,
-      }).subscribe(() => {
-        this.cerrarModal();
-      });
-    }
+  guardar(): void {
+    if (!this.valido) return;
+    const datos = { Referencia: this.referencia.trim(), DiosId: this.diosId };
+    this.enviar(this.registro
+      ? this.api.updateBibliografia({ ...datos, BibliografiaId: this.registro.BibliografiaId })
+      : this.api.addBibliografia(datos));
   }
 }

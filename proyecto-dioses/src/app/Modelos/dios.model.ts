@@ -1,21 +1,21 @@
 export interface Dios {
-  id: number; // Cambiar de 'Id' a 'id'
-  nombre: string;
-  origen: string;
-  descripcion: string;
-  simbolo: string;
-  poderes: string;
-  genero: string;
-  clase: string;
-  mitologia: string;
-  fotografia: string;
-  id_mitologia: number;
+  Id: number;
+  Name: string;
+  Origen: string | null;
+  Descripcion: string | null;
+  Simbolo: string | null;
+  Poderes: string | null;
+  Genero: string | null;
+  Clase: string | null;
+  Mitologia: string | null;
+  Fotografia: string | null;
+  Id_mitologia: number | null;
 }
 
 export interface Mito {
-  id: number; // Declarar como 'id'
-  historia: string;
-  diosId: number;
+  Id: number;
+  Historia: string;
+  DiosId: number;
 }
 
 export interface Actualente {
@@ -37,13 +37,12 @@ export interface Bibliografia {
   DiosId: number;
 }
 
-
-
 export interface ModoTransporte {
   Modo_TransporteId: number;
   Medio: string;
   DiosId: number;
 }
+
 export interface Categoria {
   idCategoria: number;
   Nombre: string;

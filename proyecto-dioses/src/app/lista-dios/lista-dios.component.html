@@ -1,27 +1,68 @@
-<div class="barra-busqueda">
-  <label for="categoria-select">Filtrar por categoría:</label>
-  <select id="categoria-select" [(ngModel)]="selectedCategory" (change)="applyFilter()">
-    <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
-  </select>
-</div>
-<button class="card-button" (click)="anadirDios()">Añadir Dios</button>
-<div class="lista-dios">
-
-  
-
-  <div class="card-dios" *ngFor="let dios of filteredDioses | paginate: { itemsPerPage: itemsPerPage, currentPage: currentPage }">
-    <img [src]="dios.Fotografia" alt="Imagen de {{dios.Name}}" class="card-img">
-    <div class="card-content">
-      <h3 class="card-title">{{ dios.Name }}</h3>
-      <p class="card-description">{{ dios.Descripcion }}</p>
-      <button (click)="viewDiosDetails(dios.Id)" class="card-button">Ver Más</button>
-      <button (click)="editDios(dios.Id)" class="card-button">Editar</button>
-      <button (click)="deleteDios(dios.Id)" class="card-button">Eliminar</button>
-    </div>
+<section class="portada" aria-labelledby="titulo">
+  <img class="paisaje" fetchpriority="high" src="olimpo.jpg" alt="">
+  <div class="wrap">
+    <div class="rotulo">Atlas de mitología</div>
+    <h1 id="titulo">Dioses <em>y héroes</em></h1>
+    <p>Descubre quiénes habitaron el Olimpo y qué papel jugaron en los mitos de la antigua Grecia.</p>
+    <a class="explorar" href="#panteon" (click)="$event.preventDefault(); panteon.focus(); panteon.scrollIntoView()">Explorar el panteón <span aria-hidden="true">↓</span></a>
   </div>
-</div>
-
-<!-- Controles de paginación -->
-<div class="paginacion">
-  <pagination-controls (pageChange)="onPageChange($event)"></pagination-controls>
-</div>
+</section>
+<section class="wrap" id="panteon" #panteon tabindex="-1" aria-labelledby="coleccion">
+  <div class="herramientas">
+    <h2 id="coleccion">El panteón</h2>
+    <label class="buscar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" aria-label="Buscar por nombre, símbolo o poder" placeholder="Buscar divinidad…" [(ngModel)]="busqueda" (ngModelChange)="filtrar()">
+    </label>
+    <select aria-label="Filtrar por clase o mitología" [(ngModel)]="categoria" (ngModelChange)="filtrar()">
+      <option value="">Todas las categorías</option>
+      @for (c of categorias; track c) { <option [value]="c">{{ c }}</option> }
+    </select>
+    @if (acceso.editor()) {
+      <button class="btn-gold" (click)="editar()"><span aria-hidden="true">＋</span> Añadir</button>
+    }
+  </div>
+  @if (error) {
+    <p role="alert">{{ error }} <button class="btn-quiet" (click)="cargar()">Reintentar</button></p>
+  }
+  @if (cargando) {
+    <p role="status">Cargando el panteón…</p>
+  } @else if (resultados.length) {
+    <p class="visually-hidden" role="status">{{ resultados.length }} {{ resultados.length === 1 ? 'resultado' : 'resultados' }}</p>
+    <div class="figuras">
+      @for (d of resultados.slice(0, limite); track d.Id) {
+        <article [style.--i]="$index % 4">
+          <a [routerLink]="['/dios', d.Id]" [attr.aria-label]="'Ver ficha de ' + d.Name">
+            <div class="retrato">
+              <span aria-hidden="true">{{ d.Name.charAt(0) }}</span>
+              @if (d.Fotografia) {
+                <img [src]="d.Fotografia" alt="" (error)="d.Fotografia = null" loading="lazy" referrerpolicy="no-referrer">
+              }
+            </div>
+            <div class="leyenda">
+              <h3>{{ d.Name }} <span aria-hidden="true">↗</span></h3>
+              <p>{{ d.Poderes || d.Clase || d.Mitologia }}</p>
+            </div>
+          </a>
+          @if (acceso.editor()) {
+            <details>
+              <summary [attr.aria-label]="'Opciones de ' + d.Name">•••</summary>
+              <div>
+                <button (click)="editar(d.Id)">Editar</button>
+                <button (click)="eliminar(d)">Eliminar</button>
+              </div>
+            </details>
+          }
+        </article>
+      }
+    </div>
+    @if (limite < resultados.length) {
+      <button class="btn-quiet mt-4" (click)="limite = limite + 12">Mostrar más</button>
+    }
+  } @else if (!error) {
+    <p role="status">No hay fichas que coincidan con la selección.</p>
+    @if (busqueda || categoria) {
+      <button class="btn-quiet" (click)="busqueda = ''; categoria = ''; filtrar()">Limpiar filtros</button>
+    }
+  }
+</section>

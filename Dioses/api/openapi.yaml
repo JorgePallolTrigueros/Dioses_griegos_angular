@@ -1,1195 +1,904 @@
-openapi: 3.0.0
+openapi: 3.0.3
 info:
-  title: home-iot-api
-  description: The API for the EatBacon IOT project
-  version: 1.0.0
+  title: Olimpo · Dioses griegos
+  version: 1.1.0
+  description: |
+    El catálogo es de lectura pública. En MySQL, las escrituras requieren una clave
+    de edición configurada en ADMIN_TOKEN (mínimo 32 caracteres). En la demo se
+    puede editar el catálogo sin clave y los cambios se pierden al reiniciar.
+    Las operaciones de usuarios siempre requieren autorización, incluso en la demo.
+    Consulta /acceso para conocer el modo y los permisos de edición del catálogo.
+
+    Los cuerpos JSON admiten hasta 128 KiB. En el catálogo se aceptan nombres de
+    campos en mayúsculas o minúsculas. Los identificadores positivos también se
+    admiten como cadenas de dígitos, excepto en la lista BatallasIds.
 servers:
-- url: https://virtserver.swaggerhub.com/JORGEPALLOL1/Dioses_Griegos/1.0.0
-  description: SwaggerHub API Auto Mocking
-- url: https://virtserver.swaggerhub.com/JORGEPALLOL1/Dioses_Griegos/1.0.0
-  description: SwaggerHub API Auto Mocking
-- url: http://localhost:8080/v1
+  - url: /v1
+    description: API del servidor actual
 paths:
-  /categorias:
+  /acceso:
     get:
-      tags:
-        - Categorias
-      summary: Obtener todas las categorías
-      operationId: getCategorias
+      tags: [Acceso]
+      operationId: getAcceso
+      summary: Consultar el modo de la API y el permiso de edición
+      description: La clave es opcional. En la demo el catálogo siempre permite editar, aunque los usuarios siguen protegidos.
+      security: [{ bearerAuth: [] }, {}]
       responses:
-        "200":
-          description: Lista de categorías
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Categoria'
-    post:
-      tags:
-        - Categorias
-      summary: Crear una nueva categoría
-      operationId: createCategoria
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Categoria'
-        required: true
-      responses:
-        "201":
-          description: Categoría creada
-        "400":
-          description: Datos inválidos
-  /categorias/{id}:
-    get:
-      tags:
-        - Categorias
-      summary: Obtener una categoría por ID
-      operationId: getCategoriaById
-      parameters:
-        - name: id
-          in: path
-          required: true
-          style: simple
-          explode: false
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: Detalle de la categoría
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Categoria'
-        "404":
-          description: Categoría no encontrada
-    put:
-      tags:
-        - Categorias
-      summary: Actualizar una categoría existente
-      operationId: updateCategoria
-      parameters:
-        - name: id
-          in: path
-          required: true
-          style: simple
-          explode: false
-          schema:
-            type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Categoria'
-        required: true
-      responses:
-        "200":
-          description: Categoría actualizada
-        "404":
-          description: Categoría no encontrada
-    delete:
-      tags:
-        - Categorias
-      summary: Eliminar una categoría
-      operationId: deleteCategoria
-      parameters:
-        - name: id
-          in: path
-          required: true
-          style: simple
-          explode: false
-          schema:
-            type: integer
-      responses:
-        "204":
-          description: Categoría eliminada
-        "404":
-          description: Categoría no encontrada
-  /usuarios:
-    get:
-      tags:
-      - Usuario
-      summary: Obtener todos los usuarios
-      operationId: getUsuarios
-      responses:
-        "200":
-          description: Lista de usuarios
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Usuario'
-                x-content-type: application/json
-      x-swagger-router-controller: Usuario
-    post:
-      tags:
-      - Usuario
-      summary: Crear un nuevo usuario
-      operationId: createUsuario
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Usuario'
-      responses:
-        "201":
-          description: Usuario creado
-      x-swagger-router-controller: Usuario
-  /usuarios/{id}:
-    get:
-      tags:
-      - Usuario
-      summary: Obtener un usuario por ID
-      operationId: getUsuarioById
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      responses:
-        "200":
-          description: Detalle del usuario
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Usuario'
-        "404":
-          description: Usuario no encontrado
-      x-swagger-router-controller: Usuario
-    put:
-      tags:
-      - Usuario
-      summary: Actualizar un usuario existente
-      operationId: updateUsuario
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Usuario'
-      responses:
-        "200":
-          description: Usuario actualizado
-        "404":
-          description: Usuario no encontrado
-      x-swagger-router-controller: Usuario
-    delete:
-      tags:
-      - Usuario
-      summary: Eliminar un usuario
-      operationId: deleteUsuario
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      responses:
-        "204":
-          description: Usuario eliminado
-        "404":
-          description: Usuario no encontrado
-      x-swagger-router-controller: Usuario
-  /modo_transporte:
-    get:
-      tags:
-      - ModoTransporte
-      summary: Obtener todos los modos de transporte
-      operationId: getModoTransporte
-      responses:
-        "200":
-          description: Lista de modos de transporte
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ModoTransporte'
-                x-content-type: application/json
-      x-swagger-router-controller: ModoTransporte
-    post:
-      tags:
-      - ModoTransporte
-      summary: Crear un nuevo modo de transporte
-      operationId: createModoTransporte
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ModoTransporte'
-      responses:
-        "201":
-          description: Modo de transporte creado
-      x-swagger-router-controller: ModoTransporte
-  /modo_transporte/{id}:
-    get:
-      tags:
-      - ModoTransporte
-      summary: Obtener un modo de transporte por ID
-      operationId: getModoTransporteById
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      responses:
-        "200":
-          description: Detalle del modo de transporte
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ModoTransporte'
-        "404":
-          description: Modo de transporte no encontrado
-      x-swagger-router-controller: ModoTransporte
-    put:
-      tags:
-      - ModoTransporte
-      summary: Actualizar un modo de transporte existente
-      operationId: updateModoTransporte
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ModoTransporte'
-      responses:
-        "200":
-          description: Modo de transporte actualizado
-        "404":
-          description: Modo de transporte no encontrado
-      x-swagger-router-controller: ModoTransporte
-    delete:
-      tags:
-      - ModoTransporte
-      summary: Eliminar un modo de transporte
-      operationId: deleteModoTransporte
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      responses:
-        "204":
-          description: Modo de transporte eliminado
-        "404":
-          description: Modo de transporte no encontrado
-      x-swagger-router-controller: ModoTransporte
-  /mito:
-    get:
-      tags:
-      - Mito
-      summary: Obtener todos los mitos
-      operationId: getMitos
-      responses:
-        "200":
-          description: Lista de mitos
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Mito'
-                x-content-type: application/json
-      x-swagger-router-controller: Mito
-    post:
-      tags:
-      - Mito
-      summary: Crear un nuevo mito
-      operationId: createMito
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Mito'
-      responses:
-        "201":
-          description: Mito creado
-      x-swagger-router-controller: Mito
-  /mito/{id}:
-    get:
-      tags:
-      - Mito
-      summary: Obtener un mito por ID
-      operationId: getMitoById
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      responses:
-        "200":
-          description: Detalle del mito
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Mito'
-        "404":
-          description: Mito no encontrado
-      x-swagger-router-controller: Mito
-    put:
-      tags:
-      - Mito
-      summary: Actualizar un mito existente
-      operationId: updateMito
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Mito'
-      responses:
-        "200":
-          description: Mito actualizado
-        "404":
-          description: Mito no encontrado
-      x-swagger-router-controller: Mito
-    delete:
-      tags:
-      - Mito
-      summary: Eliminar un mito
-      operationId: deleteMito
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      responses:
-        "204":
-          description: Mito eliminado
-        "404":
-          description: Mito no encontrado
-      x-swagger-router-controller: Mito
-  /mitos/dios/{id}:
-    get:
-      tags:
-      - Mito
-      summary: Obtener los mitos del ID del Dios
-      operationId: getMitosByDiosId
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      responses:
-        "200":
-          description: Detalle del mito
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Mito'
-        "404":
-          description: Mito no encontrado
-      x-swagger-router-controller: Mito
-  /diosbatallas:
-    get:
-      tags:
-      - DiosBatalla
-      summary: Obtener todas las relaciones Dios-Batalla
-      operationId: getDiosBatallas
-      responses:
-        "200":
-          description: Lista de relaciones Dios-Batalla
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/DiosBatalla'
-                x-content-type: application/json
-      x-swagger-router-controller: DiosBatalla
-    post:
-      tags:
-      - DiosBatalla
-      summary: Crear una nueva relación Dios-Batalla
-      operationId: createDiosBatalla
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DiosBatalla'
-      responses:
-        "201":
-          description: Relación Dios-Batalla creada
-      x-swagger-router-controller: DiosBatalla
-  /diosbatallas/{diosId}/{batallaId}:
-    get:
-      tags:
-      - DiosBatalla
-      summary: Obtener una relación Dios-Batalla por IDs
-      operationId: getDiosBatallaByIds
-      parameters:
-      - name: diosId
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      - name: batallaId
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      responses:
-        "200":
-          description: Detalle de la relación Dios-Batalla
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DiosBatalla'
-        "404":
-          description: Relación no encontrada
-      x-swagger-router-controller: DiosBatalla
-    put:
-      tags:
-      - DiosBatalla
-      summary: Actualizar una relación Dios-Batalla existente
-      operationId: updateDiosBatalla
-      parameters:
-      - name: diosId
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      - name: batallaId
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DiosBatalla'
-      responses:
-        "200":
-          description: Relación Dios-Batalla actualizada
-        "404":
-          description: Relación no encontrada
-      x-swagger-router-controller: DiosBatalla
-    delete:
-      tags:
-      - DiosBatalla
-      summary: Eliminar una relación Dios-Batalla
-      operationId: deleteDiosBatalla
-      parameters:
-      - name: diosId
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      - name: batallaId
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      responses:
-        "204":
-          description: Relación Dios-Batalla eliminada
-        "404":
-          description: Relación no encontrada
-      x-swagger-router-controller: DiosBatalla
+        '200': { $ref: '#/components/responses/Acceso' }
+        default: { $ref: '#/components/responses/Error' }
   /dios:
     get:
-      tags:
-      - Dios
-      summary: Obtener todos los dioses
+      tags: [Dioses]
       operationId: getDioses
+      summary: Listar dioses
       responses:
-        "200":
-          description: Lista de dioses
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Dios'
-                x-content-type: application/json
-      x-swagger-router-controller: Dios
+        '200': { $ref: '#/components/responses/ListaDioses' }
+        default: { $ref: '#/components/responses/Error' }
     post:
-      tags:
-      - Dios
-      summary: Crear un nuevo dios
+      tags: [Dioses]
       operationId: createDios
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Dios'
+      summary: Crear un dios
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Dios' }
       responses:
-        "201":
-          description: Dios creado
-      x-swagger-router-controller: Dios
+        '201': { $ref: '#/components/responses/Dios' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
   /dios/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
-      tags:
-      - Dios
-      summary: Obtener un dios por ID
+      tags: [Dioses]
       operationId: getDiosById
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
+      summary: Consultar un dios por su identificador
       responses:
-        "200":
-          description: Detalle del dios
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Dios'
-        "404":
-          description: Dios no encontrado
-      x-swagger-router-controller: Dios
+        '200': { $ref: '#/components/responses/Dios' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        default: { $ref: '#/components/responses/Error' }
     put:
-      tags:
-      - Dios
-      summary: Actualizar un dios existente
+      tags: [Dioses]
       operationId: updateDios
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Dios'
+      summary: Actualizar un dios
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Dios' }
       responses:
-        "200":
-          description: Dios actualizado
-        "404":
-          description: Dios no encontrado
-      x-swagger-router-controller: Dios
+        '200': { $ref: '#/components/responses/Dios' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
     delete:
-      tags:
-      - Dios
-      summary: Eliminar un dios
+      tags: [Dioses]
       operationId: deleteDios
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
+      summary: Eliminar un dios por su identificador
+      security: [{ bearerAuth: [] }]
       responses:
-        "204":
-          description: Dios eliminado
-        "404":
-          description: Dios no encontrado
-      x-swagger-router-controller: Dios
-  /actualentes/dios/{id}:
-    get:
-      tags:
-      - Mito
-      summary: Obtener los mitos del ID del Dios
-      operationId: getActualentesByDiosId
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      responses:
-        "200":
-          description: Detalle del Actualente
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Actualente'
-        "404":
-          description: Actualente no encontrado
-      x-swagger-router-controller: Actualente
-  /actualentes:
-    get:
-      tags:
-      - Actualente
-      summary: Obtener todos los actualentes
-      operationId: getActualentes
-      responses:
-        "200":
-          description: Lista de actualentes
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Actualente'
-                x-content-type: application/json
-      x-swagger-router-controller: Actualente
-    post:
-      tags:
-      - Actualente
-      summary: Crear un nuevo actualente
-      operationId: createActualente
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Actualente'
-      responses:
-        "201":
-          description: Actualente creado
-      x-swagger-router-controller: Actualente
-  /actualentes/{id}:
-    get:
-      tags:
-      - Actualente
-      summary: Obtener un actualente por ID
-      operationId: getActualenteById
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      responses:
-        "200":
-          description: Detalle del actualente
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Actualente'
-        "404":
-          description: Actualente no encontrado
-      x-swagger-router-controller: Actualente
-    put:
-      tags:
-      - Actualente
-      summary: Actualizar un actualente existente
-      operationId: updateActualente
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Actualente'
-      responses:
-        "200":
-          description: Actualente actualizado
-        "404":
-          description: Actualente no encontrado
-      x-swagger-router-controller: Actualente
-    delete:
-      tags:
-      - Actualente
-      summary: Eliminar un actualente
-      operationId: deleteActualente
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      responses:
-        "204":
-          description: Actualente eliminado
-        "404":
-          description: Actualente no encontrado
-      x-swagger-router-controller: Actualente
+        '204': { $ref: '#/components/responses/Eliminado' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
   /batallas:
     get:
-      tags:
-      - Batalla
-      summary: Obtener todas las batallas
+      tags: [Batallas]
       operationId: getBatallas
+      summary: Listar batallas
       responses:
-        "200":
-          description: Lista de batallas
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Batalla'
-                x-content-type: application/json
-      x-swagger-router-controller: Batalla
+        '200': { $ref: '#/components/responses/ListaBatallas' }
+        default: { $ref: '#/components/responses/Error' }
     post:
-      tags:
-      - Batalla
-      summary: Crear una nueva batalla
+      tags: [Batallas]
       operationId: createBatalla
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Batalla'
+      summary: Crear una batalla
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Batalla' }
       responses:
-        "201":
-          description: Batalla creada
-      x-swagger-router-controller: Batalla
+        '201': { $ref: '#/components/responses/Batalla' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
   /batallas/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
-      tags:
-      - Batalla
-      summary: Obtener una batalla por ID
+      tags: [Batallas]
       operationId: getBatallaById
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
+      summary: Consultar una batalla por su identificador
       responses:
-        "200":
-          description: Detalle de la batalla
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Batalla'
-        "404":
-          description: Batalla no encontrada
-      x-swagger-router-controller: Batalla
+        '200': { $ref: '#/components/responses/Batalla' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        default: { $ref: '#/components/responses/Error' }
     put:
-      tags:
-      - Batalla
-      summary: Actualizar una batalla existente
+      tags: [Batallas]
       operationId: updateBatalla
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Batalla'
+      summary: Actualizar una batalla
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Batalla' }
       responses:
-        "200":
-          description: Batalla actualizada
-        "404":
-          description: Batalla no encontrada
-      x-swagger-router-controller: Batalla
+        '200': { $ref: '#/components/responses/Batalla' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
     delete:
-      tags:
-      - Batalla
-      summary: Eliminar una batalla
+      tags: [Batallas]
       operationId: deleteBatalla
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
+      summary: Eliminar una batalla por su identificador
+      security: [{ bearerAuth: [] }]
       responses:
-        "204":
-          description: Batalla eliminada
-        "404":
-          description: Batalla no encontrada
-      x-swagger-router-controller: Batalla
+        '204': { $ref: '#/components/responses/Eliminado' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+  /mito:
+    get:
+      tags: [Mitos]
+      operationId: getMitos
+      summary: Listar mitos
+      responses:
+        '200': { $ref: '#/components/responses/ListaMitos' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      tags: [Mitos]
+      operationId: createMito
+      summary: Crear un mito
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Mito' }
+      responses:
+        '201': { $ref: '#/components/responses/Mito' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+  /mito/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Mitos]
+      operationId: getMitoById
+      summary: Consultar un mito por su identificador
+      responses:
+        '200': { $ref: '#/components/responses/Mito' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        default: { $ref: '#/components/responses/Error' }
+    put:
+      tags: [Mitos]
+      operationId: updateMito
+      summary: Actualizar un mito
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Mito' }
+      responses:
+        '200': { $ref: '#/components/responses/Mito' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Mitos]
+      operationId: deleteMito
+      summary: Eliminar un mito por su identificador
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { $ref: '#/components/responses/Eliminado' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+  /mitos/dios/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Mitos]
+      operationId: getMitosByDiosId
+      summary: Listar mitos de un dios
+      responses:
+        '200': { $ref: '#/components/responses/ListaMitos' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        default: { $ref: '#/components/responses/Error' }
+  /actualentes:
+    get:
+      tags: [Estados actuales]
+      operationId: getActualentes
+      summary: Listar estados actuales
+      responses:
+        '200': { $ref: '#/components/responses/ListaActualentes' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      tags: [Estados actuales]
+      operationId: createActualente
+      summary: Crear un estado actual
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Actualente' }
+      responses:
+        '201': { $ref: '#/components/responses/Actualente' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+  /actualentes/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Estados actuales]
+      operationId: getActualenteById
+      summary: Consultar un estado actual por su identificador
+      responses:
+        '200': { $ref: '#/components/responses/Actualente' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        default: { $ref: '#/components/responses/Error' }
+    put:
+      tags: [Estados actuales]
+      operationId: updateActualente
+      summary: Actualizar un estado actual
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Actualente' }
+      responses:
+        '200': { $ref: '#/components/responses/Actualente' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Estados actuales]
+      operationId: deleteActualente
+      summary: Eliminar un estado actual por su identificador
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { $ref: '#/components/responses/Eliminado' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+  /actualentes/dios/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Estados actuales]
+      operationId: getActualentesByDiosId
+      summary: Listar estados actuales de un dios
+      responses:
+        '200': { $ref: '#/components/responses/ListaActualentes' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        default: { $ref: '#/components/responses/Error' }
   /bibliografias:
     get:
-      tags:
-      - Bibliografia
-      summary: Obtener todas las bibliografías
+      tags: [Bibliografía]
       operationId: getBibliografias
+      summary: Listar referencias bibliográficas
       responses:
-        "200":
-          description: Lista de bibliografías
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Bibliografia'
-                x-content-type: application/json
-      x-swagger-router-controller: Bibliografia
+        '200': { $ref: '#/components/responses/ListaBibliografias' }
+        default: { $ref: '#/components/responses/Error' }
     post:
-      tags:
-      - Bibliografia
-      summary: Crear una nueva bibliografía
+      tags: [Bibliografía]
       operationId: createBibliografia
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Bibliografia'
+      summary: Crear una referencia bibliográfica
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Bibliografia' }
       responses:
-        "201":
-          description: Bibliografía creada
-      x-swagger-router-controller: Bibliografia
+        '201': { $ref: '#/components/responses/Bibliografia' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
   /bibliografias/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
-      tags:
-      - Bibliografia
-      summary: Obtener una bibliografía por ID
+      tags: [Bibliografía]
       operationId: getBibliografiaById
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
+      summary: Consultar una referencia bibliográfica por su identificador
       responses:
-        "200":
-          description: Detalle de la bibliografía
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Bibliografia'
-        "404":
-          description: Bibliografía no encontrada
-      x-swagger-router-controller: Bibliografia
+        '200': { $ref: '#/components/responses/Bibliografia' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        default: { $ref: '#/components/responses/Error' }
     put:
-      tags:
-      - Bibliografia
-      summary: Actualizar una bibliografía existente
+      tags: [Bibliografía]
       operationId: updateBibliografia
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Bibliografia'
+      summary: Actualizar una referencia bibliográfica
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Bibliografia' }
       responses:
-        "200":
-          description: Bibliografía actualizada
-        "404":
-          description: Bibliografía no encontrada
-      x-swagger-router-controller: Bibliografia
+        '200': { $ref: '#/components/responses/Bibliografia' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
     delete:
-      tags:
-      - Bibliografia
-      summary: Eliminar una bibliografía
+      tags: [Bibliografía]
       operationId: deleteBibliografia
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
+      summary: Eliminar una referencia bibliográfica por su identificador
+      security: [{ bearerAuth: [] }]
       responses:
-        "204":
-          description: Bibliografía eliminada
-        "404":
-          description: Bibliografía no encontrada
-      x-swagger-router-controller: Bibliografia
+        '204': { $ref: '#/components/responses/Eliminado' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
   /bibliografias/dios/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
-      tags:
-      -  bibliografia
-      summary: Obtener los  bibliografias del ID del Dios
+      tags: [Bibliografía]
       operationId: getBibliografiasByDiosId
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
+      summary: Listar referencias bibliográficas de un dios
       responses:
-        "200":
-          description: Detalle del  bibliografia
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Bibliografia'
-        "404":
-          description:  bibliografia no encontrado
-      x-swagger-router-controller: Bibliografia
-  /modo_transportes/dios/{id}:
+        '200': { $ref: '#/components/responses/ListaBibliografias' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        default: { $ref: '#/components/responses/Error' }
+  /modo_transporte:
     get:
-      tags:
-      - actualente
-      summary: Obtener los modo_transportesdel ID del Dios
-      operationId: getModoTransporteByDiosId
-      parameters:
-      - name: id
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
+      tags: [Transporte]
+      operationId: getModoTransporte
+      summary: Listar medios de transporte
       responses:
-        "200":
-          description: Detalle del actualente
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Actualente'
-        "404":
-          description: modo_transporteno encontrado
-      x-swagger-router-controller: actualente
-
-
-
+        '200': { $ref: '#/components/responses/ListaModoTransportes' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      tags: [Transporte]
+      operationId: createModoTransporte
+      summary: Crear un medio de transporte
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/ModoTransporte' }
+      responses:
+        '201': { $ref: '#/components/responses/ModoTransporte' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+  /modo_transporte/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Transporte]
+      operationId: getModoTransporteById
+      summary: Consultar un medio de transporte por su identificador
+      responses:
+        '200': { $ref: '#/components/responses/ModoTransporte' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        default: { $ref: '#/components/responses/Error' }
+    put:
+      tags: [Transporte]
+      operationId: updateModoTransporte
+      summary: Actualizar un medio de transporte
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/ModoTransporte' }
+      responses:
+        '200': { $ref: '#/components/responses/ModoTransporte' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Transporte]
+      operationId: deleteModoTransporte
+      summary: Eliminar un medio de transporte por su identificador
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { $ref: '#/components/responses/Eliminado' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+  /modo_transporte/dios/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Transporte]
+      operationId: getModoTransporteByDiosIdAlias
+      summary: Listar medios de transporte de un dios (alias)
+      responses:
+        '200': { $ref: '#/components/responses/ListaModoTransportes' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        default: { $ref: '#/components/responses/Error' }
+  /modo_transportes/dios/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Transporte]
+      operationId: getModoTransporteByDiosId
+      summary: Listar medios de transporte de un dios
+      responses:
+        '200': { $ref: '#/components/responses/ListaModoTransportes' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        default: { $ref: '#/components/responses/Error' }
+  /categorias:
+    get:
+      tags: [Categorías]
+      operationId: getCategorias
+      summary: Listar categorías
+      responses:
+        '200': { $ref: '#/components/responses/ListaCategorias' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      tags: [Categorías]
+      operationId: createCategoria
+      summary: Crear una categoría
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Categoria' }
+      responses:
+        '201': { $ref: '#/components/responses/Categoria' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+  /categorias/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Categorías]
+      operationId: getCategoriaById
+      summary: Consultar una categoría por su identificador
+      responses:
+        '200': { $ref: '#/components/responses/Categoria' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        default: { $ref: '#/components/responses/Error' }
+    put:
+      tags: [Categorías]
+      operationId: updateCategoria
+      summary: Actualizar una categoría
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Categoria' }
+      responses:
+        '200': { $ref: '#/components/responses/Categoria' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Categorías]
+      operationId: deleteCategoria
+      summary: Eliminar una categoría por su identificador
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { $ref: '#/components/responses/Eliminado' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+  /usuarios:
+    get:
+      tags: [Usuarios]
+      operationId: getUsuarios
+      summary: Listar usuarios
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/ListaUsuarios' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      tags: [Usuarios]
+      operationId: createUsuario
+      summary: Crear un usuario
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/AltaUsuario' }
+      responses:
+        '201': { $ref: '#/components/responses/Usuario' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+  /usuarios/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Usuarios]
+      operationId: getUsuarioById
+      summary: Consultar un usuario por su identificador
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Usuario' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        default: { $ref: '#/components/responses/Error' }
+    put:
+      tags: [Usuarios]
+      operationId: updateUsuario
+      summary: Actualizar un usuario
+      description: Si se omite la contraseña, se conserva la existente.
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/EdicionUsuario' }
+      responses:
+        '200': { $ref: '#/components/responses/Usuario' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Usuarios]
+      operationId: deleteUsuario
+      summary: Eliminar un usuario por su identificador
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { $ref: '#/components/responses/Eliminado' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+  /batallas/dios/{diosId}:
+    parameters: [{ $ref: '#/components/parameters/DiosId' }]
+    get:
+      tags: [Batallas]
+      operationId: getBatallasByDiosId
+      summary: Listar las batallas asociadas a un dios
+      responses:
+        '200': { $ref: '#/components/responses/ListaBatallas' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        default: { $ref: '#/components/responses/Error' }
+  /diosbatallas:
+    get:
+      tags: [Participaciones]
+      operationId: getDiosBatallas
+      summary: Listar todas las participaciones
+      responses:
+        '200': { $ref: '#/components/responses/ListaDiosBatallas' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      tags: [Participaciones]
+      operationId: createDiosBatalla
+      summary: Añadir una participación sin eliminar las anteriores
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/DiosBatalla' }
+      responses:
+        '201': { description: Asociación creada. }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+  /diosbatallas/{diosId}:
+    parameters: [{ $ref: '#/components/parameters/DiosId' }]
+    put:
+      tags: [Participaciones]
+      operationId: replaceDiosBatallas
+      summary: Reemplazar las batallas de un dios
+      description: Se conservan las fechas de los vínculos que permanecen. La lista vacía elimina todos los vínculos de ese dios. Si falla la operación se revierte la selección completa.
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/SeleccionBatallas' }
+      responses:
+        '204': { description: Selección de batallas guardada. }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        default: { $ref: '#/components/responses/Error' }
+  /diosbatallas/{diosId}/{batallaId}:
+    parameters: [{ $ref: '#/components/parameters/DiosId' }, { $ref: '#/components/parameters/BatallaId' }]
+    get:
+      tags: [Participaciones]
+      operationId: getDiosBatallaByIds
+      summary: Consultar una participación
+      responses:
+        '200': { $ref: '#/components/responses/DiosBatalla' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        default: { $ref: '#/components/responses/Error' }
+    put:
+      tags: [Participaciones]
+      operationId: updateDiosBatalla
+      summary: Actualizar la fecha de participación
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: '#/components/requestBodies/FechaBatalla' }
+      responses:
+        '200': { description: Fecha de participación actualizada. }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Participaciones]
+      operationId: deleteDiosBatalla
+      summary: Retirar a un dios de una batalla
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { $ref: '#/components/responses/Eliminado' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinClave' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        default: { $ref: '#/components/responses/Error' }
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Introduce la clave de edición del servidor sin el prefijo Bearer.
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    DiosId:
+      name: diosId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    BatallaId:
+      name: batallaId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
   schemas:
-    Actualente:
+    Id:
+      type: integer
+      minimum: 1
+      maximum: 9007199254740991
+      example: 1
+    Acceso:
       type: object
+      required: [demo, editor]
       properties:
-        ActualenteId:
-          type: integer
-          description: Identificador del Actualente
-        Estado:
-          type: string
-          description: Estado del Actualente
-        Informacion:
-          type: string
-          description: Información adicional
-        DiosId:
-          type: integer
-          description: Identificador del Dios relacionado
-      example:
-        DiosId: 6
-        Informacion: Informacion
-        ActualenteId: 0
-        Estado: Estado
-    Batalla:
-      type: object
-      properties:
-        BatallaId:
-          type: integer
-          description: Identificador de la Batalla
-        Nombre:
-          type: string
-          description: Nombre de la Batalla
-      example:
-        Nombre: Nombre
-        BatallaId: 0
-    Bibliografia:
-      type: object
-      properties:
-        BibliografiaId:
-          type: integer
-          description: Identificador de la Bibliografía
-        Referencia:
-          type: string
-          description: Referencia bibliográfica
-        DiosId:
-          type: integer
-          description: Identificador del Dios relacionado
-      example:
-        DiosId: 6
-        Referencia: Referencia
-        BibliografiaId: 0
+        demo: { type: boolean, description: Indica si se usa la base de datos en memoria. }
+        editor: { type: boolean, description: Indica si la petición puede editar el catálogo. }
     Dios:
       type: object
+      required: [Id, Name]
       properties:
-        Id:
-          type: integer
-          description: Identificador del Dios
-        Name:
-          type: string
-          description: Nombre del Dios
-        Origen:
-          type: string
-          description: Origen del Dios
-        Descripcion:
-          type: string
-          description: Descripción del Dios
-        Simbolo:
-          type: string
-          description: Símbolo del Dios
-        Poderes:
-          type: string
-          description: Poderes del Dios
-        Genero:
-          type: string
-          description: Género del Dios
-        Clase:
-          type: string
-          description: Clase del Dios
-        Mitologia:
-          type: string
-          description: Mitología del Dios
-        Fotografia:
-          type: string
-          description: Fotografía del Dios
-        Categoria_id:
-          type: integer
-          description: Categoria del Dios
-      example:
-        Categoria_id: 6
-        Mitologia: Mitologia
-        Simbolo: Simbolo
-        Genero: Genero
-        Clase: Clase
-        Fotografia: Fotografia
-        Descripcion: Descripcion
-        Id: 0
-        Origen: Origen
-        Poderes: Poderes
-        Name: Name
+        Id: { type: integer, readOnly: true, example: 1 }
+        Name: { type: string, minLength: 1, example: Zeus, description: También admite nombre en la entrada. }
+        Origen: { type: string, nullable: true, example: Creta }
+        Descripcion: { type: string, nullable: true, example: Rey del Olimpo }
+        Simbolo: { type: string, nullable: true, example: Rayo }
+        Poderes: { type: string, nullable: true, example: Trueno y tormentas }
+        Genero: { type: string, nullable: true, example: Masculino }
+        Clase: { type: string, nullable: true, example: Celeste }
+        Mitologia: { type: string, nullable: true, example: Griega }
+        Fotografia: { type: string, nullable: true, example: zeus.jpg }
+        Id_mitologia: { type: integer, minimum: 1, nullable: true, example: 1, description: También admite Categoria_id en la entrada. }
+    Batalla:
+      type: object
+      required: [BatallaId, Nombre]
+      properties:
+        BatallaId: { type: integer, readOnly: true, example: 1 }
+        Nombre: { type: string, minLength: 1, example: Titanomaquia }
     DiosBatalla:
       type: object
+      required: [DiosId, BatallaId]
       properties:
-        DiosId:
-          type: integer
-          description: Identificador del Dios
-        BatallaId:
-          type: integer
-          description: Identificador de la Batalla
+        DiosId: { $ref: '#/components/schemas/Id' }
+        BatallaId: { $ref: '#/components/schemas/Id' }
         FechaParticipacion:
           type: string
-          description: Fecha de participación en la batalla
-          format: date-time
-      example:
-        DiosId: 0
-        FechaParticipacion: 2000-01-23T04:56:07.000+00:00
-        BatallaId: 6
+          nullable: true
+          description: Al crear la asociación se usa la fecha actual si falta el valor.
+          example: '2024-05-01 10:00:00'
+    FechaBatalla:
+      type: object
+      required: [FechaParticipacion]
+      properties:
+        FechaParticipacion: { type: string, example: '2024-05-01T10:00:00Z' }
+    SeleccionBatallas:
+      type: object
+      required: [BatallasIds]
+      properties:
+        BatallasIds:
+          type: array
+          items: { $ref: '#/components/schemas/Id' }
+          maxItems: 1000
+          uniqueItems: true
+          description: Envía la lista completa de identificadores numéricos o una lista vacía para retirar todas las asociaciones.
+          example: [2, 3]
     Mito:
       type: object
+      required: [Id, Historia, DiosId]
       properties:
-        Id:
-          type: integer
-          description: Identificador del Mito
-        Historia:
-          type: string
-          description: Historia del Mito
-        DiosId:
-          type: integer
-          description: Identificador del Dios relacionado
-      example:
-        DiosId: 6
-        Historia: Historia
-        Id: 0
+        Id: { type: integer, readOnly: true, example: 1 }
+        Historia: { type: string, minLength: 1, example: Rea escondió a Zeus en Creta. }
+        DiosId: { $ref: '#/components/schemas/Id' }
+    Actualente:
+      type: object
+      required: [ActualenteId, Estado, Informacion, DiosId]
+      properties:
+        ActualenteId: { type: integer, readOnly: true, example: 1 }
+        Estado: { type: string, minLength: 1, example: Rey del Olimpo }
+        Informacion: { type: string, minLength: 1, example: Gobierna el cielo y los fenómenos atmosféricos. }
+        DiosId: { $ref: '#/components/schemas/Id' }
+    Bibliografia:
+      type: object
+      required: [BibliografiaId, Referencia, DiosId]
+      properties:
+        BibliografiaId: { type: integer, readOnly: true, example: 1 }
+        Referencia: { type: string, minLength: 1, example: 'Hesíodo, Teogonía' }
+        DiosId: { $ref: '#/components/schemas/Id' }
     ModoTransporte:
       type: object
+      required: [Modo_TransporteId, Medio, DiosId]
       properties:
-        Modo_TransporteId:
-          type: integer
-          description: Identificador del Modo de Transporte
-        Medio:
-          type: string
-          description: Medio de transporte
-        DiosId:
-          type: integer
-          description: Identificador del Dios relacionado
-      example:
-        DiosId: 6
-        Modo_TransporteId: 0
-        Medio: Medio
-    Usuario:
-      type: object
-      properties:
-        UsuarioId:
-          type: integer
-          description: Identificador del Usuario
-        Nombre:
-          type: string
-          description: Nombre del Usuario
-        Correo:
-          type: string
-          description: Correo electrónico del Usuario
-        Contraseña:
-          type: string
-          description: Contraseña del Usuario
-      example:
-        Nombre: Nombre
-        Correo: Correo
-        Contraseña: Contraseña
-        UsuarioId: 0
+        Modo_TransporteId: { type: integer, readOnly: true, example: 1 }
+        Medio: { type: string, minLength: 1, example: Carro }
+        DiosId: { $ref: '#/components/schemas/Id' }
     Categoria:
       type: object
+      required: [id, nombre]
       properties:
-        id:
-          type: integer
-          description: Identificador de la categoría
-        nombre:
-          type: string
-          description: Nombre de la categoría
-        definicion:
-          type: string
-          description: Definición de la categoría
-      example:
-        definicion: definicion
-        id: 0
-        nombre: nombre
+        id: { type: integer, readOnly: true, example: 1 }
+        nombre: { type: string, minLength: 1, example: Olímpicos }
+        definicion: { type: string, nullable: true, example: Dioses del Olimpo }
+    Usuario:
+      type: object
+      required: [UsuarioId, Nombre, Correo]
+      properties:
+        UsuarioId: { type: integer, readOnly: true, example: 1 }
+        Nombre: { type: string, minLength: 1, maxLength: 255, example: Helena }
+        Correo: { type: string, format: email, maxLength: 254, example: helena@example.org }
+    EdicionUsuario:
+      type: object
+      required: [Nombre, Correo]
+      properties:
+        Nombre: { type: string, minLength: 1, maxLength: 255, example: Helena }
+        Correo: { type: string, format: email, maxLength: 254, example: helena@example.org }
+        Contraseña: { type: string, format: password, writeOnly: true, minLength: 12, maxLength: 256 }
+    AltaUsuario:
+      allOf:
+        - $ref: '#/components/schemas/EdicionUsuario'
+        - type: object
+          required: [Contraseña]
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+  responses:
+    Eliminado:
+      description: Registro eliminado.
+    DatosInvalidos:
+      description: Datos o identificador no válidos.
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Error' } }
+    SinClave:
+      description: La clave de edición falta o no es válida.
+      headers:
+        WWW-Authenticate:
+          schema: { type: string, example: Bearer }
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Error' } }
+    NoEncontrado:
+      description: El registro solicitado no existe.
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Error' } }
+    Conflicto:
+      description: Registro duplicado o conflicto con relaciones existentes.
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Error' } }
+    Error:
+      description: El origen no está permitido (403), el cuerpo supera los 128 KiB (413) o ha ocurrido un fallo interno (500).
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Error' } }
+    Acceso:
+      description: Permisos del catálogo.
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Acceso' } }
+    Dios:
+      description: Datos de un dios.
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Dios' } }
+    ListaDioses:
+      description: Lista de dioses.
+      content:
+        application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Dios' } } }
+    Batalla:
+      description: Datos de una batalla.
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Batalla' } }
+    ListaBatallas:
+      description: Lista de batallas.
+      content:
+        application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Batalla' } } }
+    Mito:
+      description: Datos de un mito.
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Mito' } }
+    ListaMitos:
+      description: Lista de mitos.
+      content:
+        application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Mito' } } }
+    Actualente:
+      description: Datos de un estado actual.
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Actualente' } }
+    ListaActualentes:
+      description: Lista de estados actuales.
+      content:
+        application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Actualente' } } }
+    Bibliografia:
+      description: Datos de una referencia bibliográfica.
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Bibliografia' } }
+    ListaBibliografias:
+      description: Lista de referencias bibliográficas.
+      content:
+        application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Bibliografia' } } }
+    ModoTransporte:
+      description: Datos de un medio de transporte.
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/ModoTransporte' } }
+    ListaModoTransportes:
+      description: Lista de medios de transporte.
+      content:
+        application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ModoTransporte' } } }
+    Categoria:
+      description: Datos de una categoría.
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Categoria' } }
+    ListaCategorias:
+      description: Lista de categorías.
+      content:
+        application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Categoria' } } }
+    Usuario:
+      description: Datos de un usuario.
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Usuario' } }
+    ListaUsuarios:
+      description: Lista de usuarios.
+      content:
+        application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Usuario' } } }
+    DiosBatalla:
+      description: Datos de una participación.
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/DiosBatalla' } }
+    ListaDiosBatallas:
+      description: Lista de participaciones.
+      content:
+        application/json: { schema: { type: array, items: { $ref: '#/components/schemas/DiosBatalla' } } }
+  requestBodies:
+    Dios:
+      required: true
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Dios' } }
+    Batalla:
+      required: true
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Batalla' } }
+    Mito:
+      required: true
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Mito' } }
+    Actualente:
+      required: true
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Actualente' } }
+    Bibliografia:
+      required: true
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Bibliografia' } }
+    ModoTransporte:
+      required: true
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/ModoTransporte' } }
+    Categoria:
+      required: true
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Categoria' } }
+    AltaUsuario:
+      required: true
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/AltaUsuario' } }
+    EdicionUsuario:
+      required: true
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/EdicionUsuario' } }
+    DiosBatalla:
+      required: true
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/DiosBatalla' } }
+    SeleccionBatallas:
+      required: true
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/SeleccionBatallas' } }
+    FechaBatalla:
+      required: true
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/FechaBatalla' } }

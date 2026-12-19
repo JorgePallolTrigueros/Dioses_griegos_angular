@@ -1,44 +1,20 @@
-<div class="container">
-  <h2 class="form-title">Batallas</h2>
-
-  <!-- Formulario para agregar nueva batalla -->
-  <form (ngSubmit)="agregarBatalla()" class="form-container">
-    <div class="form-group">
-      <label for="nombre" class="form-label">Nombre de la Batalla</label>
-      <input
-        type="text"
-        class="form-input"
-        id="nombre"
-        [(ngModel)]="nuevaBatalla.Nombre"
-        name="nombre"
-        required
-      />
-    </div>
-
-
-    <div class="form-actions">
-      <button type="submit" class="submit-btn">Agregar Batalla</button>
-      <button
-        type="button"
-        (click)="cerrarModal()"
-        class="cancel-btn"
-      >
-        Cancelar
-      </button>
-    </div>
-
-
-  </form>
-
-  <!-- Lista de batallas -->
-  <!--<h3 class="form-title">Lista de Batallas</h3>
-  <ul class="list-group">
-    <li class="list-group-item" *ngFor="let batalla of batallas">
-      {{ batalla.Nombre }}
-    </li>
-  </ul>-->
-</div>
-
-
-
-
+<form [class.pagina]="!enModal" (ngSubmit)="guardar()">
+  @if (!enModal) {
+    <h1>{{ id ? 'Editar batalla' : 'Crear batalla' }}</h1>
+  }
+  @if (estado === 'cargando') {
+    <p role="status">Cargando batalla…</p>
+  }
+  @if (estado === 'listo' || estado === 'guardando') {
+    <label class="form-label" for="Nombre">Nombre de la batalla</label>
+    <input class="form-input" id="Nombre" name="Nombre" required
+           [(ngModel)]="batalla.Nombre" [disabled]="estado === 'guardando'">
+  }
+  @if (error) { <p role="alert">{{ error }}</p> }
+  <div class="form-actions">
+    <button class="submit-btn" type="submit" [disabled]="estado !== 'listo' || !batalla.Nombre.trim()">
+      {{ estado === 'guardando' ? 'Guardando…' : 'Guardar' }}
+    </button>
+    <button class="cancel-btn" type="button" [disabled]="estado === 'guardando'" (click)="cancelar()">Cancelar</button>
+  </div>
+</form>

@@ -1,21 +1,40 @@
-<button class="batalla-button" (click)="addBatalla()">Añadir batalla</button>
-
-<div class="lista-batalla">
-  
-
-  
-  <div *ngFor="let batalla of paginatedBatallas" class="card-batalla">
-    <h3 class="batalla-title">{{ batalla.Nombre }}</h3>
-    <p class="batalla-description">Descripción de la batalla</p>
-    <p class="batalla-fecha">Fecha de la batalla</p>
-    <button (click)="deleteBatalla(batalla.BatallaId)" class="batalla-button">Eliminar</button>
+<section class="wrap">
+  <div class="rotulo">Atlas de mitología</div>
+  <div class="herramientas">
+    <h1>Batallas</h1>
+    @if (acceso.editor()) { <button class="btn-gold" (click)="editar()">＋ Añadir batalla</button> }
   </div>
-</div>
-
-<div class="paginacion">
-  <a href="#" *ngIf="currentPage > 1" (click)="changePage(currentPage - 1)" class="page-link">«</a>
-  <a href="#" *ngFor="let page of [1, 2, 3, 4, 5]" (click)="changePage(page)" [class.active]="page === currentPage" class="page-link">
-    {{ page }}
-  </a>
-  <a href="#" *ngIf="currentPage < 5" (click)="changePage(currentPage + 1)" class="page-link">»</a>
-</div>
+  @if (error) {
+    <p role="alert">{{ error }} <button class="btn-quiet" (click)="cargar()">Reintentar</button></p>
+  }
+  @if (cargando) {
+    <p role="status">Cargando batallas…</p>
+  } @else if (!error) {
+    @for (batalla of batallas.slice(0, limite); track batalla.BatallaId) {
+      <article>
+        <div>
+          <h2>{{ batalla.Nombre }}</h2>
+          <div class="grupo">
+            @for (d of batalla.participantes; track d.Id) {
+              <a [routerLink]="['/dios', d.Id]">
+                @if (d.Fotografia) {
+                  <img [src]="d.Fotografia" alt="" width="34" height="34" (error)="d.Fotografia = null">
+                }
+                {{ d.Name }}
+              </a>
+            } @empty { <span>Sin participantes asociados.</span> }
+          </div>
+        </div>
+        @if (acceso.editor()) {
+          <div class="acciones">
+            <button class="btn-quiet" (click)="editar(batalla.BatallaId)">Editar</button>
+            <button class="btn-quiet" (click)="eliminar(batalla)">Eliminar</button>
+          </div>
+        }
+      </article>
+    } @empty { <p>Aún no hay batallas.</p> }
+    @if (limite < batallas.length) {
+      <button class="btn-quiet mt-4" (click)="limite = limite + 10">Mostrar más</button>
+    }
+  }
+</section>

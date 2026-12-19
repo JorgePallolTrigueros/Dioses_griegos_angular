@@ -1,46 +1,90 @@
 'use strict';
 
-var path = require('path');
-var http = require('http');
-var cors = require('cors');
-var express = require('express');
+const { timingSafeEqual } = require('node:crypto');
+const { readFileSync, existsSync } = require('node:fs');
+const { join } = require('node:path');
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const swagger = require('swagger-ui-express');
+const spec = require('yaml').parse(readFileSync(join(__dirname, 'api/openapi.yaml'), 'utf8'));
+const web = join(__dirname, '../proyecto-dioses/dist/proyecto-dioses/browser');
 
-var oas3Tools = require('oas3-tools');
-var serverPort = 8080;
+function crearApp({ db, demo = false, token = '', port = 8080 }) {
+  const app = express();
+  const api = express.Router();
+  const origenes = [4200, port].flatMap(p => ['http://localhost:' + p, 'http://127.0.0.1:' + p]);
+  const secreto = Buffer.from('Bearer ' + token);
+  app.use(helmet({
+    contentSecurityPolicy: { directives: {
+      'upgrade-insecure-requests': null,
+      'img-src': ["'self'", 'data:', 'https:'],
+      'connect-src': ["'self'", ...origenes]
+    } }
+  }));
+  app.use((req, res, next) => {
+    if (req.get('Origin') && !origenes.includes(req.get('Origin'))) {
+      return res.status(403).json({ error: 'Origen no permitido' });
+    }
+    next();
+  });
+  app.use(cors({ origin: origenes, methods: ['GET', 'POST', 'PUT', 'DELETE'] }));
+  app.use('/docs', swagger.serve, swagger.setup(spec, { swaggerOptions: { validatorUrl: null } }));
+  app.use('/v1', api);
 
-// swaggerRouter configuration
-var options = {
-    routing: {
-        controllers: path.join(__dirname, './controllers')
-    },
-};
+  api.use((req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    const valor = Buffer.from(req.get('Authorization') || '');
+    req.editor = token.length >= 32 && valor.length === secreto.length && timingSafeEqual(valor, secreto);
+    next();
+  });
+  api.get('/acceso', (req, res) => res.json({ demo, editor: demo || req.editor }));
+  function requiereClave(req, res, next) {
+    if (req.editor) return next();
+    res.set('WWW-Authenticate', 'Bearer').status(401).json({ error: 'Se necesita una clave de edición' });
+  }
+  api.use('/usuarios', requiereClave);
+  api.use((req, res, next) => {
+    if (demo || ['GET', 'HEAD'].includes(req.method)) return next();
+    requiereClave(req, res, next);
+  });
+  api.use(express.json({ limit: '128kb' }));
+  require('./api/catalogo')(api, db);
+  require('./api/batallas')(api, db);
+  require('./api/usuarios')(api, db);
+  api.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
 
-var expressAppConfig = oas3Tools.expressAppConfig(path.join(__dirname, 'api/openapi.yaml'), options);
+  if (existsSync(join(web, 'index.html'))) {
+    app.use(express.static(web));
+    app.get('/{*ruta}', (req, res, next) => {
+      if (!req.accepts('html') || req.path.includes('.')) return next();
+      res.sendFile(join(web, 'index.html'));
+    });
+  }
 
-// Create the express app
-const openApiApp = expressAppConfig.getApp();
-const app = express();
-
-// Configure CORS to allow requests from localhost:4200 only
-var corsOptions = {
-    origin: 'http://localhost:4200',  // Allow requests only from this origin
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],  // You can add other methods if needed
-    allowedHeaders: ['Content-Type', 'Authorization']  // Customize if needed
-};
-
-// Apply CORS middleware before other middleware
-app.use(cors(corsOptions));
-
-// Body parser middleware to parse JSON requests
-app.use(express.json());  // To handle POST/PUT requests with JSON payloads
-
-// Swagger routes (API)
-for (let i = 2; i < openApiApp._router.stack.length; i++) {
-    app._router.stack.push(openApiApp._router.stack[i])
+  app.use((err, req, res, next) => {
+    if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Solicitud demasiado grande' });
+    if (err.type || err instanceof URIError) return res.status(400).json({ error: 'Solicitud no válida' });
+    if ([400, 404].includes(err.status)) return res.status(err.status).json({ error: err.message });
+    if (['ER_DUP_ENTRY', 'ER_ROW_IS_REFERENCED_2', 'ER_NO_REFERENCED_ROW_2'].includes(err.code) ||
+        [787, 1555, 2067].includes(err.errcode)) {
+      return res.status(409).json({ error: 'El registro ya existe o tiene relaciones que lo impiden' });
+    }
+    console.error('Error de la API', err.code || err.name);
+    res.status(500).json({ error: 'No se pudo completar la operación' });
+  });
+  return app;
 }
 
-// Initialize the Swagger middleware and start the server
-http.createServer(app).listen(serverPort, function () {
-    console.log('Your server is listening on port %d (http://localhost:%d)', serverPort, serverPort);
-    console.log('Swagger-ui is available on http://localhost:%d/docs', serverPort);
-});
+if (require.main === module) {
+  const demo = process.argv.includes('--demo');
+  const port = Number(process.env.PORT || 8080);
+  const db = demo ? require('./database/demo')() : require('./database/Database')(process.env);
+  const token = process.env.ADMIN_TOKEN || '';
+  if (!demo && token.length < 32) console.warn('Modo de solo lectura. Configura ADMIN_TOKEN para editar.');
+  crearApp({ db, demo, token, port }).listen(port, '127.0.0.1', () => {
+    console.log((demo ? 'Demo en memoria' : 'MySQL') + ' · http://localhost:' + port + ' · API en /docs');
+  });
+}
+
+module.exports = crearApp;

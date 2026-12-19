@@ -1,27 +1,15 @@
-<div class="detalle-mito">
-  <form [formGroup]="mitoForm" (ngSubmit)="saveMito()" class="card-dios">
-    <div class="card-content">
-      <label for="Historia" class="form-label">Historia</label>
-      <input
-        type="text"
-        id="Historia"
-        formControlName="Historia"
-        placeholder="Historia..."
-        class="form-input"
-      />
-    </div>
+<form (ngSubmit)="guardar()">
+  <label class="form-label" for="historia">Historia</label>
+  <textarea id="historia" name="historia" rows="6" class="form-input"
+            [(ngModel)]="historia" [disabled]="guardando" required></textarea>
 
-    <div class="form-actions">
-      <button type="submit" class="submit-btn">
-        Guardar
-      </button>
-      <button
-        type="button"
-        (click)="cerrarModal()"
-        class="cancel-btn"
-      >
-        Cancelar
-      </button>
-    </div>
-  </form>
-</div>
+  @if (error) {
+    <p role="alert">{{ error }}</p>
+  }
+  <div class="form-actions">
+    <button class="submit-btn" type="submit" [disabled]="!valido || guardando">
+      {{ guardando ? 'Guardando…' : 'Guardar' }}
+    </button>
+    <button class="cancel-btn" type="button" [disabled]="guardando" (click)="cancelar()">Cancelar</button>
+  </div>
+</form>

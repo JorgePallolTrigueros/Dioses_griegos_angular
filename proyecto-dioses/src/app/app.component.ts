@@ -1,83 +1,76 @@
-
-
-import { Component, ViewChild, ElementRef } from '@angular/core';
-import { RouterOutlet, RouterLink } from '@angular/router';
-import { CommonModule } from '@angular/common';  // Importa CommonModule para habilitar *ngIf
-import * as bootstrap from 'bootstrap'; // Importar Bootstrap
+import { muestra } from './services/demo-portfolio';
+import { ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewChild, ElementRef, inject } from '@angular/core';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { ModalService } from './services/modal.service';
-import { BatallaListComponent } from './batalla-list/batalla-list.component'
+import { Acceso } from './services/acceso';
 import { FormDiosComponent } from './form-dios/form-dios.component';
 import { FormMitosComponent } from './form-mitos/form-mitos.component';
 import { FormActualmenteComponent } from './form-actualmente/form-actualmente.component';
 import { FormBibliografiaComponent } from './form-bibliografia/form-bibliografia.component';
-import { FormModoTransporteComponent} from './form-modotransporte/form-modotransporte.component';
+import { FormModoTransporteComponent } from './form-modotransporte/form-modotransporte.component';
 import { FormBatallaComponent } from './form-batalla/form-batalla.component';
 import { AsociarBatallaComponent } from './asociar-batalla/asociar-batalla.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-root',
-  standalone: true,
-  imports: [
-    RouterOutlet,
-    RouterLink,
-    CommonModule,
-    BatallaListComponent,
-    FormDiosComponent,
-    FormMitosComponent,
-    FormActualmenteComponent,
-    FormBibliografiaComponent,
-    FormModoTransporteComponent,
-    FormBatallaComponent,
-    AsociarBatallaComponent
-],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, FormDiosComponent, FormMitosComponent,
+    FormActualmenteComponent, FormBibliografiaComponent, FormModoTransporteComponent,
+    FormBatallaComponent, AsociarBatallaComponent],
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css'] // Cambiado a styleUrls
+  styleUrl: './app.component.css'
 })
 export class AppComponent {
-
-  @ViewChild('modalContainer') modalContainer!: ElementRef;
-  modalInstance: any;
-
-  modalTitulo = "Modal";
-  modalComponente: string = "";
-  modalData: any = null;
-
+  @ViewChild('modalContainer') modalContainer!: ElementRef<HTMLDialogElement>;
+  @ViewChild(AsociarBatallaComponent) asociacion?: AsociarBatallaComponent;
+  modalTitulo = '';
+  modalComponente = '';
   title = 'proyecto-dioses';
-  activeMenu: string = '';
+  readonly portfolio = !!muestra;
+  acceso = inject(Acceso);
+  errorAcceso = '';
 
   constructor(private modalService: ModalService) {
-    // Escucha las llamadas desde otros componentes
-    this.modalService.setModalCallback((componente, titulo, datos) => {
-      this.abrirModal(componente, titulo, datos);
-    });
-
-    // Se conecta con el servicio para cerrar el modal
-    this.modalService.setCloseModalCallback(() => {
-      this.cerrarModal();
-    });
-
+    this.modalService.setModalCallback((componente, titulo) => this.abrirModal(componente, titulo));
+    this.modalService.setCloseModalCallback(() => this.cerrarModal());
   }
 
-  toggleMenu(menu: string) {
-    this.activeMenu = this.activeMenu === menu ? '' : menu;
+  ngOnInit() {
+    this.acceso.comprobar().subscribe({ error: () => this.errorAcceso = 'No se pudo conectar con la API.' });
   }
 
-  ngAfterViewInit() {
-    this.modalInstance = new bootstrap.Modal(this.modalContainer.nativeElement);
-  }
-
-  abrirModal(componente: string, titulo: string, datos?: any) {
+  abrirModal(componente: string, titulo: string) {
     this.modalTitulo = titulo;
     this.modalComponente = componente;
-    this.modalData = datos;
-    this.modalInstance.show();
+    this.modalContainer.nativeElement.showModal();
   }
 
-  cerrarModal() {
-    this.modalInstance.hide();
-    this.modalComponente = ""; // Limpiar el contenido del modal
-    this.modalData = null;
+  identificar(clave: HTMLInputElement) {
+    this.errorAcceso = '';
+    this.acceso.comprobar(clave.value).subscribe({
+      next: ({ editor }) => {
+        if (editor) this.cerrarModal();
+        else this.errorAcceso = 'La clave no es válida o la edición está desactivada.';
+      },
+      error: () => this.errorAcceso = 'No se pudo conectar con la API.'
+    });
+    clave.value = '';
   }
 
+  cerrarAlPulsarFondo(event: MouseEvent): void {
+    if (event.target === this.modalContainer.nativeElement) this.cerrarModal();
+  }
+
+  cerrarModal() { if (this.asociacion?.estado !== 'guardando') this.modalContainer.nativeElement.close(); }
+
+  antesDeCerrar(event: Event) {
+    if (this.asociacion?.estado === 'guardando') event.preventDefault();
+  }
+
+  limpiarModal() {
+    this.modalService.limpiarDatos();
+    this.modalComponente = '';
+    this.errorAcceso = '';
+  }
 }
-

@@ -1,69 +1,51 @@
-
-
-
-<nav class="navbar">
-  <div class="container">
-    <!-- Fila para el logo -->
-    <div class="row">
-      <div class="col-12 d-flex justify-content-center">
-        <div class="logo-container">
-          <img src="ruta-del-logo.png" alt="Logo" class="logo">
-        </div>
-      </div>
+<a class="visually-hidden-focusable" href="#contenido" (click)="$event.preventDefault(); contenido.focus()">Saltar al contenido</a>
+<header>
+  <div class="wrap cabecera">
+    <a class="marca" routerLink="/lista-dios"><img src="templo.svg" alt="" width="34" height="34">Olimpo</a>
+    <nav aria-label="Principal">
+      <a routerLink="/lista-dios" routerLinkActive="actual" ariaCurrentWhenActive="page">Divinidades</a>
+      <a routerLink="/batalla-list" routerLinkActive="actual" ariaCurrentWhenActive="page">Batallas</a>
+    </nav>
+    @if (portfolio) {
+      <a class="btn-quiet" href="../../proyectos.html">← Portfolio</a>
+    } @else if (acceso.demo()) {
+      <span class="demo" title="Los cambios se descartan al reiniciar el servidor">Demo local</span>
+    } @else if (acceso.editor()) {
+      <button class="btn-quiet" (click)="acceso.salir()">Salir de edición</button>
+    } @else {
+      <button class="btn-quiet" (click)="abrirModal('acceso', 'Acceso de edición')">Acceso</button>
+    }
+  </div>
+</header>
+@if (portfolio) { <aside class="aviso-demo">Demo interactiva · Puedes editar las fichas. Los cambios se descartan al recargar.</aside> }
+<main #contenido id="contenido" tabindex="-1"><router-outlet /></main>
+<footer class="wrap"><span>Olimpo</span><span>Jorge Pallol Trigueros</span></footer>
+<dialog #modalContainer aria-labelledby="modal-titulo" (cancel)="antesDeCerrar($event)"
+        (close)="limpiarModal()" (click)="cerrarAlPulsarFondo($event)">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-titulo">{{ modalTitulo }}</h2>
+      <button type="button" class="btn-close" aria-label="Cerrar" [disabled]="asociacion?.estado === 'guardando'" (click)="cerrarModal()">×</button>
     </div>
-
-    <!-- Fila para los enlaces de navegación -->
-    <div class="row mt-2"> <!-- mt-2 añade un margen entre el logo y los enlaces -->
-      <div class="col-12">
-        <ul class="navbar-list d-flex justify-content-center">
-          <li><a routerLink="/lista-dios">Lista de Dioses y Heroes</a></li>
-          <li><a routerLink="/batalla-list">Lista de Batallas</a></li>
-        </ul>
-      </div>
+    <div class="modal-body">
+      @switch (modalComponente) {
+        @case ('form-batalla') { <app-form-batalla /> }
+        @case ('asociar-batalla') { <app-asociar-batalla /> }
+        @case ('form-dios') { <app-form-dios /> }
+        @case ('form-mitos') { <app-form-mitos /> }
+        @case ('form-bibliografia') { <app-form-bibliografia /> }
+        @case ('form-actualmente') { <app-form-actualmente /> }
+        @case ('form-modotransporte') { <app-form-modotransporte /> }
+        @case ('acceso') {
+          <form (submit)="$event.preventDefault(); identificar(clave)">
+            <label class="form-label" for="clave">Clave de administración</label>
+            <input id="clave" type="password" #clave required autocomplete="off" class="form-input">
+            <p class="mt-2">La sesión termina al recargar la página.</p>
+            @if (errorAcceso) { <p role="alert">{{ errorAcceso }}</p> }
+            <button class="btn-gold" type="submit">Entrar</button>
+          </form>
+        }
+      }
     </div>
   </div>
-</nav>
-<div class="row">
-  <div class="col-12 col-md-8" style="height: 250px;">&nbsp;</div>
-</div>
-
-<!-- Botón para abrir el modal -->
-<!--<button class="btn btn-primary" (click)="abrirModal()">Abrir Modal</button>-->
-
-<!-- Modal de Bootstrap -->
-<div #modalContainer class="modal fade" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">{{ modalTitulo }}</h5>
-        <button type="button" class="btn-close" (click)="cerrarModal()"></button>
-      </div>
-      <div class="modal-body">
-        <ng-container *ngIf="modalComponente === 'form-batalla'">
-          <app-form-batalla></app-form-batalla>
-        </ng-container>
-        <ng-container *ngIf="modalComponente === 'asociar-batalla'">
-          <app-asociar-batalla></app-asociar-batalla>
-        </ng-container>
-        <ng-container *ngIf="modalComponente === 'form-dios'">
-          <app-form-dios></app-form-dios>
-        </ng-container>
-        <ng-container *ngIf="modalComponente === 'form-mitos'">
-          <app-form-mitos></app-form-mitos>
-        </ng-container>
-        <ng-container *ngIf="modalComponente === 'form-bibliografia'">
-          <app-form-bibliografia></app-form-bibliografia>
-        </ng-container>
-        <ng-container *ngIf="modalComponente === 'form-actualmente'">
-          <app-form-actualmente></app-form-actualmente>
-        </ng-container>
-        <ng-container *ngIf="modalComponente === 'form-modotransporte'">
-          <app-form-modotransporte></app-form-modotransporte>
-        </ng-container>        
-      </div>
-    </div>
-  </div>
-</div>
-
-
-<router-outlet></router-outlet>
+</dialog>

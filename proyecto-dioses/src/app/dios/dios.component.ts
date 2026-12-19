@@ -1,250 +1,185 @@
-
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Acceso } from '../services/acceso';
+import { ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map, Observable, Subscription } from 'rxjs';
+import { Batalla, Dios } from '../Modelos/dios.model';
 import { DiosService } from '../services/dios.service';
-import { Dios, Actualente, Batalla, Bibliografia, Mito, ModoTransporte } from '../Modelos/dios.model';
-import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';  // Importar Router para navegar
 import { ModalService } from '../services/modal.service';
 
+interface Entrada {
+  id?: number;
+  titulo: string;
+  texto?: string;
+  registro: unknown;
+}
+
+interface Seccion {
+  titulo: string;
+  singular: string;
+  formulario: string;
+  consultar: (diosId: number) => Observable<Entrada[]>;
+  eliminar: (id: number) => Observable<void>;
+  entradas?: Entrada[];
+}
+
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-dios',
   standalone: true,
-  imports: [CommonModule, FormsModule], // Agrega FormsModule aquí
+  imports: [RouterLink],
   templateUrl: './dios.component.html',
   styleUrl: './dios.component.css'
 })
-
 export class DiosComponent implements OnInit {
-  diosId: any;
-  dios: any = {};
-  mitos: any[] = [];
-  modosTransporte: any[] = [];
-  actualentes: any[] = [];
-  batallas: any[] = [];
-  bibliografias: any[] = [];
+  readonly acceso = inject(Acceso);
+  private readonly route = inject(ActivatedRoute);
+  private readonly api = inject(DiosService);
+  private readonly modal = inject(ModalService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly lecturas = new Map<string, Subscription>();
 
+  diosId = '';
+  dios?: Dios;
+  batallas?: Batalla[];
+  sinRetrato = false;
+  eliminando = false;
+  aviso = '';
+  error = '';
+  fallos = new Set<string>();
 
-  constructor(
-    private route: ActivatedRoute, 
-    private diosService: DiosService, 
-    private router: Router,
-    private modalService: ModalService
-  ) {}
-
+  readonly secciones: Seccion[] = [
+    {
+      titulo: 'Mitos', singular: 'mito', formulario: 'form-mitos',
+      consultar: id => this.api.getMitosByDiosId(id).pipe(map(filas =>
+        filas.map(m => ({ id: m.Id, titulo: m.Historia, registro: m })))),
+      eliminar: id => this.api.deleteMito(id)
+    },
+    {
+      titulo: 'Bibliografía', singular: 'referencia', formulario: 'form-bibliografia',
+      consultar: id => this.api.getBibliografiasByDiosId(id).pipe(map(filas =>
+        filas.map(b => ({ id: b.BibliografiaId, titulo: b.Referencia, registro: b })))),
+      eliminar: id => this.api.deleteBibliografia(id)
+    },
+    {
+      titulo: 'Actualidad', singular: 'nota', formulario: 'form-actualmente',
+      consultar: id => this.api.getActualentesByDiosId(id).pipe(map(filas =>
+        filas.map(a => ({ id: a.ActualenteId, titulo: a.Estado, texto: a.Informacion, registro: a })))),
+      eliminar: id => this.api.deleteActualente(id)
+    },
+    {
+      titulo: 'Transporte', singular: 'medio de transporte', formulario: 'form-modotransporte',
+      consultar: id => this.api.getModoTransporteByDiosId(id).pipe(map(filas =>
+        filas.map(m => ({ id: m.Modo_TransporteId, titulo: m.Medio, registro: m })))),
+      eliminar: id => this.api.deleteModoTransporte(id)
+    }
+  ];
 
   ngOnInit(): void {
-    this.diosId = this.route.snapshot.paramMap.get('id');
-    this.loadDios();
-    this.loadMitos();
-    this.loadModoTransportes();
-    this.loadActualmente();
-    this.loadBibliografias();
-    this.loadBatallas();
-  }
-
-  loadDios(): void {
-    this.diosService.getDiosById(this.diosId).subscribe(
-      (data) => {
-        this.dios = data;
-      },
-      (error) => {
-        console.error('Error al obtener los datos del dios:', error);
-      }
-    );
-  }
-
-  loadMitos(): void {
-    this.diosService.getMitosByDiosId(this.diosId).subscribe(
-      (data) => {
-        this.mitos = data;
-      },
-      (error) => {
-        console.error('Error al cargar los mitos:', error);
-      }
-    );
-  }
-
-  loadModoTransportes(): void {
-    this.diosService.getModoTransporteByDiosId(this.diosId).subscribe(
-      (data) => {
-        this.modosTransporte = data;
-      },
-      (error) => {
-        console.error('Error al cargar los modos de transporte:', error);
-      }
-    );
-  }
-
-  loadActualmente(): void {
-    this.diosService.getActualentesByDiosId(this.diosId).subscribe(
-      (data) => {
-        this.actualentes = data;
-      },
-      (error) => {
-        console.error('Error al cargar los mitos:', error);
-      }
-    );
-  }
-
-  loadBibliografias(): void {
-    this.diosService.getBibliografiasByDiosId(this.diosId).subscribe(
-      (data) => {
-        this.bibliografias = data;
-      },
-      (error) => {
-        console.error('Error al cargar los mitos:', error);
-      }
-    );
-  }
-
-  loadBatallas(): void {
-    this.diosService.getBatallasByDiosId(this.diosId).subscribe(
-      (data) => {
-        this.batallas = data;
-      },
-      (error) => {
-        console.error('Error al cargar los mitos:', error);
-      }
-    );
-  }
-  addMito(): void {
-    // Abrir el formulario en un modal
-    this.modalService.abrirModal('form-mitos', 'Añadir Mito', { diosId: this.diosId });
-    // Navegacion al formulario antigua
-    //this.router.navigate(['/form-mitos']);
-  }
-  
-  addBibliografia(): void {
-    //this.router.navigate(['/form-bibliografia']);
-    this.modalService.abrirModal('form-bibliografia', 'Añadir Bibliografia', { diosId: this.diosId });
-  }
-  
-  editBibliografia(bibliografia: any): void {
-    console.log('editBibliografia');
-    console.log(bibliografia);
-    if (bibliografia?.BibliografiaId) {
-      this.modalService.abrirModal('form-bibliografia', 'Edit Bibliografia', { bibliografiaId: bibliografia?.BibliografiaId });
-      //this.router.navigate(['/form-bibliografia', bibliografia.id]);
-    } else {
-      console.error('Bibliografía inválida:', bibliografia);
-    }
-  }
-  
-  addActualmente(): void {
-    this.modalService.abrirModal('form-actualmente', 'Añadir Nota de Actualidad', { diosId: this.diosId });
-  }
-  
-
-  editActualmente(actualmente: any): void {
-    if (actualmente?.ActualenteId) {
-      // Reemplazar valores nulos con valores predeterminados
-      actualmente.Estado = actualmente.Estado ?? 'Estado no especificado';
-      actualmente.Informacion = actualmente.Informacion ?? 'Información no disponible';
-  
-      // Navegar al formulario de edición con los datos corregidos
-      //this.router.navigate(['/form-actualmente', actualmente.ActualenteId]);
-
-      this.modalService.abrirModal('form-actualmente', 'Editar Nota de actualidad', { 
-        actualenteId: actualmente.ActualenteId,
-        diosId: this.diosId 
-      });
-
-
-    } else {
-      console.error('Actualente inválido:', actualmente);
-      alert('Este Actualente no tiene suficiente información para editar.');
-    }
-  }
-
-  addModoTransporte(): void {
-    this.router.navigate(['/form-modotransporte']);
-  }
-
-  deleteMito(id: number): void {
-    // Lógica para eliminar un mito
-    console.log(`Eliminar mito con ID: ${id}`);
-  }
-  
-  viewMito(mito: Mito): void {
-    this.router.navigate(['/detalle-mitos', mito.id]);
-  }
-  
-  deleteBatalla(id: number): void {
-    console.log(`Eliminar batalla con ID: ${id}`);
-  }
-  
-  viewBatalla(batalla: Batalla): void {
-    this.router.navigate(['/detalle-batalla', batalla.BatallaId]);
-  }
-  
-  deleteBibliografia(id: number): void {
-    console.log(`Eliminar bibliografía con ID: ${id}`);
-  }
-  
-  deleteActualmente(id: number): void {
-    console.log(`Eliminar Actualmente con ID: ${id}`);
-  }
-
-  viewActualmente(bibliografia: Actualente): void {
-    this.router.navigate(['/detalle-actualmente', bibliografia.ActualenteId]);
-  }
-
-  viewBibliografia(bibliografia: Bibliografia): void {
-    this.router.navigate(['/detalle-bibliografia', bibliografia.BibliografiaId]);
-  }
-  
-  deleteModoTransporte(id: number): void {
-    console.log(`Eliminar modo de transporte con ID: ${id}`);
-  }
-  
-  editModoTransporte(transporte: any): void {
-    if (transporte?.id) {
-      this.router.navigate(['/form-modotransporte', transporte.id]);
-    } else {
-      console.error('Modo de transporte inválido:', transporte);
-    }
-  }
-
-  editDios(): void {
-    // Abrir la pagina en un modal
-    this.modalService.abrirModal('form-dios', 'Editar Dios', { diosId: this.diosId });
-    // Ir a la pagina
-    //this.router.navigate(['/form-dios', this.diosId]);
-  }
-  
-  editMito(mito: any): void {
-    // Abrir la pagina de edicion de mito en un modal 
-    this.modalService.abrirModal('form-mitos', 'Editar Mito', { 
-      mitoId: mito.Id,
-      diosId: this.diosId 
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      for (const lectura of this.lecturas.values()) lectura.unsubscribe();
+      this.fallos.clear();
+      this.diosId = params.get('id') ?? '';
+      this.dios = undefined;
+      this.batallas = undefined;
+      this.error = this.aviso = '';
+      for (const seccion of this.secciones) seccion.entradas = undefined;
+      this.cargarFicha();
     });
-    // Antiguo: Se navega a la pagina de form-mitos
-    /*if (mito?.Id) {
-      this.router.navigate(['/form-mitos', mito.Id]);
-    } else {
-      console.error('Mito inválido:', mito);
-    }*/
   }
-  
-  addBatalla(): void {
-    this.router.navigate(['/form-batalla']);
+
+  cargarFicha(): void {
+    if (!/^[1-9]\d*$/.test(this.diosId) || !Number.isSafeInteger(Number(this.diosId))) {
+      this.error = 'El identificador de esta ficha no es válido.';
+      return;
+    }
+    this.cargarDios();
+    this.cargarBatallas();
+    for (const seccion of this.secciones) this.cargarSeccion(seccion);
+  }
+
+  private cargar<T>(clave: string, peticion: Observable<T>, mostrar: (datos: T) => void): void {
+    this.lecturas.get(clave)?.unsubscribe();
+    this.fallos.delete(clave);
+    this.lecturas.set(clave, peticion.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: mostrar,
+      error: () => this.fallos.add(clave)
+    }));
+  }
+
+  private cargarDios(): void {
+    this.cargar('Ficha', this.api.getDiosById(Number(this.diosId)), dios => {
+      this.dios = dios;
+      this.sinRetrato = !dios.Fotografia;
+    });
+  }
+
+  private cargarBatallas(): void {
+    this.cargar('Batallas', this.api.getBatallasByDiosId(Number(this.diosId)), datos => this.batallas = datos);
+  }
+
+  private cargarSeccion(seccion: Seccion): void {
+    this.cargar(seccion.titulo, seccion.consultar(Number(this.diosId)), datos => seccion.entradas = datos);
+  }
+
+  editarDios(): void {
+    this.modal.abrirModal('form-dios', 'Editar ficha', {
+      diosId: Number(this.diosId), alGuardar: () => this.cargarDios()
+    });
+  }
+
+  editar(seccion: Seccion, entrada?: Entrada): void {
+    const titulo = (entrada ? 'Editar ' : 'Añadir ') + seccion.singular;
+    this.modal.abrirModal(seccion.formulario, titulo, {
+      diosId: Number(this.diosId), registro: entrada?.registro, alGuardar: () => this.cargarSeccion(seccion)
+    });
+  }
+
+  crearBatalla(): void {
+    this.modal.abrirModal('form-batalla', 'Crear batalla en el catálogo', {
+      alGuardar: () => {
+        this.aviso = 'Batalla creada. Pulsa «Asociar» para incorporarla a esta ficha.';
+        this.cargarBatallas();
+      }
+    });
   }
 
   asociarBatalla(): void {
-    this.modalService.abrirModal('asociar-batalla', 'Asociar Batalla');
-  }
-  
-  editBatalla(batalla: any): void {
-    if (batalla?.id) {
-      this.router.navigate(['/form-batalla', batalla.id]);
-    } else {
-      console.error('Batalla inválida:', batalla);
-    }
+    this.modal.abrirModal('asociar-batalla', 'Asociar batallas', {
+      diosId: Number(this.diosId),
+      alGuardar: () => {
+        this.aviso = 'Batallas actualizadas.';
+        this.cargarBatallas();
+      }
+    });
   }
 
-  viewModoTransporte(transporte: ModoTransporte): void {
-    this.router.navigate(['/detalle-modotransporte', transporte.Modo_TransporteId]);
+  eliminar(seccion: Seccion, entrada: Entrada): void {
+    if (!entrada.id) return;
+    this.confirmar('¿Eliminar esta entrada de «' + seccion.titulo + '»?', seccion.eliminar(entrada.id),
+      () => this.cargarSeccion(seccion));
+  }
+
+  desvincular(batalla: Batalla): void {
+    const mensaje = '¿Desvincular «' + batalla.Nombre + '» de esta ficha? La batalla seguirá en el catálogo.';
+    this.confirmar(mensaje, this.api.desvincularBatalla(Number(this.diosId), batalla.BatallaId),
+      () => this.cargarBatallas());
+  }
+
+  private confirmar(mensaje: string, peticion: Observable<void>, recargar: () => void): void {
+    if (this.eliminando || !window.confirm(mensaje)) return;
+    this.error = this.aviso = '';
+    this.eliminando = true;
+    peticion.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.eliminando = false;
+        recargar();
+      },
+      error: () => {
+        this.eliminando = false;
+        this.error = 'No se pudo completar la operación. Vuelve a intentarlo.';
+      }
+    });
   }
 }

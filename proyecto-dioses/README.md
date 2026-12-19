@@ -1,27 +1,14 @@
-# ProyectoDioses
+# Interfaz de Olimpo
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.9.
+La aplicación usa Angular 22 y TypeScript. Los retratos y la portada se sirven desde [public](public). La navegación, los diálogos de edición y las animaciones funcionan con el navegador y CSS.
 
-## Development server
+## Desarrollo
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+Después de ejecutar `npm run setup` desde la raíz, inicia `npm run demo` dentro de `Dioses` y `npm start` dentro de `proyecto-dioses` en terminales separadas. Abre [el servidor de desarrollo](http://localhost:4200). La web usará la API local de `http://localhost:8080/v1`.
 
-## Code scaffolding
+## Validación
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- `npm test -- --watch=false` ejecuta las pruebas con Vitest y jsdom.
+- `npm run build` escribe la web en `dist/proyecto-dioses/browser`. Esta versión usa la ruta relativa `/v1` y puede servirse desde Express.
 
-## Build
-
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Para el arranque en una sola terminal, consulta la [guía principal](../README.md).

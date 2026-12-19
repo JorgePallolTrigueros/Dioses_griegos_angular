@@ -1,84 +1,98 @@
-<div class="detalle-dios">
-  <!-- Encabezado del dios -->
-  <div class="header-dios">
-    <img [src]="dios?.Fotografia" alt="{{ dios?.Name }}" class="header-img" />
-    <div class="header-info">
-      <h1 class="dios-name">{{ dios?.Name }}</h1>
-      <p class="dios-subtitle">{{ dios?.Origen }}</p>
-      <p>{{ dios?.Descripcion }}</p>
-      <button class="card-button" (click)="editDios()">Editar Dios</button>
+<article class="wrap">
+  <a routerLink="/lista-dios">← Volver al catálogo</a>
+  @if (error) {
+    <p role="alert">{{ error }}</p>
+  }
+  @if (fallos.size) {
+    <div role="alert">
+      No se pudo cargar {{ fallos.has('Ficha') ? 'la ficha' : 'parte del contenido' }}.
+      <button class="btn-quiet" (click)="cargarFicha()">Reintentar</button>
     </div>
-  </div>
+  }
 
-  <!-- Sección de Mitos -->
-  <section>
-    <h3>Mitos <button class="card-button" (click)="addMito()">Añadir</button></h3>
-    <ul class="lista-mitos">
-      <li class="card-mito" *ngFor="let mito of mitos">
-        <h4 class="mito-title">{{ mito?.Historia }}</h4>
-        <p class="mito-description">{{ mito?.Resumen }}</p>
-        <button class="card-button" (click)="editMito(mito)">Editar</button>
-        <button class="card-button" (click)="deleteMito(mito.id)">Borrar</button>
-        <button class="card-button" (click)="viewMito(mito)">Ver Más</button>
-      </li>
-    </ul>
-  </section>
+  @if (dios; as ficha) {
+    <header>
+      @if (ficha.Fotografia && !sinRetrato) {
+        <img [src]="ficha.Fotografia" [alt]="'Retrato de ' + ficha.Name" (error)="sinRetrato = true">
+      } @else {
+        <div class="inicial" aria-hidden="true">{{ ficha.Name.charAt(0) }}</div>
+      }
+      <div>
+        @if (ficha.Mitologia) { <span class="origen">Mitología {{ ficha.Mitologia }}</span> }
+        <h1>{{ ficha.Name }}</h1>
+        @if (ficha.Descripcion) { <p>{{ ficha.Descripcion }}</p> }
+        <dl>
+          @if (ficha.Origen) { <div><dt>Origen</dt><dd>{{ ficha.Origen }}</dd></div> }
+          @if (ficha.Simbolo) { <div><dt>Símbolo</dt><dd>{{ ficha.Simbolo }}</dd></div> }
+          @if (ficha.Poderes) { <div><dt>Poderes</dt><dd>{{ ficha.Poderes }}</dd></div> }
+          @if (ficha.Clase) { <div><dt>Clase</dt><dd>{{ ficha.Clase }}</dd></div> }
+          @if (ficha.Genero) { <div><dt>Género</dt><dd>{{ ficha.Genero }}</dd></div> }
+        </dl>
+        @if (acceso.editor()) { <button class="btn-gold" (click)="editarDios()">Editar ficha</button> }
+      </div>
+    </header>
 
-  <!-- Sección de Batallas -->
-  <section>
-    <h3>Batallas <button class="card-button" (click)="addBatalla()">Añadir</button></h3>
-    <h3>Batallas <button class="card-button" (click)="asociarBatalla()">Asociar</button></h3> 
-    <ul class="lista-batallas">
-      <li class="card-batalla" *ngFor="let batalla of batallas">
-        <h4 class="batalla-title">{{ batalla?.Nombre }}</h4>
-        <p class="batalla-description">{{ batalla?.Descripcion }}</p>
-        <button class="card-button" (click)="editBatalla(batalla)">Editar</button>
-        <button class="card-button" (click)="deleteBatalla(batalla.id)">Borrar</button>
-        <button class="card-button" (click)="viewBatalla(batalla)">Ver Más</button>
-      </li>
-    </ul>
-  </section>
+    <section aria-labelledby="batallas">
+      <div class="acciones">
+        <h2 id="batallas">Batallas</h2>
+        @if (acceso.editor()) { <button class="btn-quiet" (click)="crearBatalla()">Crear batalla</button> }
+        @if (acceso.editor()) { <button class="btn-gold" (click)="asociarBatalla()" [disabled]="eliminando">Asociar</button> }
+      </div>
+      @if (aviso) { <p role="status">{{ aviso }}</p> }
+      @if (fallos.has('Batallas')) {
+        <p>Batallas no disponibles.</p>
+      } @else if (batallas) {
+        <ul>
+          @for (batalla of batallas; track batalla.BatallaId) {
+            <li>
+              <span>{{ batalla.Nombre }}</span>
+              @if (acceso.editor()) { <button class="btn-quiet" [disabled]="eliminando"
+                      [attr.aria-label]="'Desvincular ' + batalla.Nombre"
+                      (click)="desvincular(batalla)">Desvincular</button> }
+            </li>
+          } @empty {
+            <li>Aún no hay batallas asociadas.</li>
+          }
+        </ul>
+      } @else {
+        <p role="status">Cargando batallas…</p>
+      }
+    </section>
 
-  <!-- Sección de Bibliografías -->
-  <section>
-    <h3>Bibliografías <button class="card-button" (click)="addBibliografia()">Añadir</button></h3>
-    <ul class="lista-batallas">
-      <li class="card-batalla" *ngFor="let bibliografia of bibliografias">
-        <h4 class="batalla-title">{{ bibliografia?.Referencia }}</h4>
-        <p class="batalla-description">{{ bibliografia?.Descripcion }}</p>
-        <button class="card-button" (click)="editBibliografia(bibliografia)">Editar</button>
-        <button class="card-button" (click)="deleteBibliografia(bibliografia.BibliografiaId)">Borrar</button>
-        <button class="card-button" (click)="viewBibliografia(bibliografia)">Ver Más</button>
-      </li>
-    </ul>
-  </section>
-
-  <!-- Sección de Bibliografías -->
-  <section>
-    <h3>Actualmente <button class="card-button" (click)="addActualmente()">Añadir</button></h3>
-    <ul class="lista-batallas">
-      <li class="card-batalla" *ngFor="let actualmente of actualentes">
-        <h4 class="batalla-title">{{ actualmente?.Estado }}</h4>
-        <p class="batalla-description">{{ actualmente?.Informacion }}</p>
-        <button class="card-button" (click)="editActualmente(actualmente)">Editar</button>
-        <button class="card-button" (click)="deleteActualmente(actualmente.id)">Borrar</button>
-        <button class="card-button" (click)="viewActualmente(actualmente)">Ver Más</button>
-      </li>
-    </ul>
-  </section>
-
-
-  <!-- Sección de Modos de Transporte -->
-  <section *ngIf="modosTransporte.length">
-    <h3>Modo de Transporte <button class="card-button" (click)="addModoTransporte()">Añadir</button></h3>
-    <ul class="lista-modos">
-      <li class="card" *ngFor="let transporte of modosTransporte">
-        <h4>{{ transporte?.Medio }}</h4>
-        <p>{{ transporte?.Descripcion }}</p>
-        <button class="card-button" (click)="editModoTransporte(transporte)">Editar</button>
-        <button class="card-button" (click)="deleteModoTransporte(transporte.id)">Borrar</button>
-        <button class="card-button" (click)="viewModoTransporte(transporte)">Ver Más</button>
-      </li>
-    </ul>
-  </section>
-</div>
+    @for (seccion of secciones; track seccion.formulario) {
+      <section [attr.aria-labelledby]="seccion.formulario">
+        <div class="acciones">
+          <h2 [id]="seccion.formulario">{{ seccion.titulo }}</h2>
+          @if (acceso.editor()) { <button class="btn-quiet" (click)="editar(seccion)">Añadir {{ seccion.singular }}</button> }
+        </div>
+        @if (fallos.has(seccion.titulo)) {
+          <p>Esta sección no está disponible.</p>
+        } @else if (seccion.entradas) {
+          <ul>
+            @for (entrada of seccion.entradas; track entrada.id) {
+              <li>
+                <div>
+                  {{ entrada.titulo }}
+                  @if (entrada.texto) { <p>{{ entrada.texto }}</p> }
+                </div>
+                <div class="acciones">
+                  @if (acceso.editor()) { <button class="btn-quiet" (click)="editar(seccion, entrada)"
+                          [attr.aria-label]="'Editar ' + seccion.singular + ' ' + ($index + 1)">Editar</button> }
+                  @if (acceso.editor()) { <button class="btn-quiet" (click)="eliminar(seccion, entrada)"
+                          [disabled]="eliminando || !entrada.id"
+                          [attr.aria-label]="'Eliminar ' + seccion.singular + ' ' + ($index + 1)">Eliminar</button> }
+                </div>
+              </li>
+            } @empty {
+              <li>Aún no hay entradas.</li>
+            }
+          </ul>
+        } @else {
+          <p role="status">Cargando…</p>
+        }
+      </section>
+    }
+  } @else if (!error && !fallos.has('Ficha')) {
+    <p role="status">Cargando ficha…</p>
+  }
+</article>

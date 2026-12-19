@@ -1,10 +1,17 @@
-<h3 class="form-title">Lista de Batallas</h3>
+<p *ngIf="estado === 'cargando'" role="status">Cargando batallas…</p>
+<p *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</p>
+<p *ngIf="estado === 'listo' && !batallas.length">No hay batallas disponibles.</p>
 
 <ul class="list-group">
   <li class="list-group-item" *ngFor="let batalla of batallas">
-    <input type="checkbox" [(ngModel)]="batalla.seleccionada">
-    {{ batalla.Nombre }}
+    <label>
+      <input type="checkbox" [(ngModel)]="batalla.seleccionada" [disabled]="estado !== 'listo'">
+      {{ batalla.Nombre }}
+    </label>
   </li>
 </ul>
 
-<button class="btn btn-primary mt-3" (click)="guardarSeleccion()">Guardar</button>
+<button type="button" class="btn-gold mt-3"
+        [disabled]="estado !== 'listo' || !batallas.length" (click)="guardarSeleccion()">
+  {{ estado === 'guardando' ? 'Guardando…' : 'Guardar' }}
+</button>
