@@ -14,3 +14,4 @@ footer { margin-top: 64px; padding-block: 25px; border-top: 1px solid var(--line
   nav { order:3; width:100%; justify-content:center; height:46px; }
   .marca { font-size:1.15rem; }
 }
+.aviso-demo { color:var(--muted); background:var(--panel); text-align:center; font-size:.86rem; padding:7px 5%; }

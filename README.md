@@ -19,6 +19,10 @@ La demo carga cuatro fichas y tres batallas en una base SQLite temporal. Puedes 
 
 Para probar la edición, busca «poseidon» sin tilde, abre **Poseidón** y pulsa **Asociar**. Marca **Gigantomaquia**, guarda y recarga la página. **Desvincular** quita una batalla de una ficha. **Eliminar** desde el catálogo de batallas afecta a todas sus asociaciones.
 
+## Versión para el portfolio
+
+Al empaquetar el catálogo con los ejemplos de `Dioses/database/demo.js` en `globalThis.OLIMPO_DEMO` antes del arranque, Angular usa rutas con almohadilla y resuelve las operaciones en la memoria de cada pestaña. Al recargar se recuperan los ejemplos. Para trabajar con la API local, basta con ejecutar la aplicación normalmente.
+
 ## Estructura
 
 | Directorio | Responsabilidad |

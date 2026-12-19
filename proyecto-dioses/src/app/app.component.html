@@ -6,7 +6,9 @@
       <a routerLink="/lista-dios" routerLinkActive="actual" ariaCurrentWhenActive="page">Divinidades</a>
       <a routerLink="/batalla-list" routerLinkActive="actual" ariaCurrentWhenActive="page">Batallas</a>
     </nav>
-    @if (acceso.demo()) {
+    @if (portfolio) {
+      <a class="btn-quiet" href="../../proyectos.html">← Portfolio</a>
+    } @else if (acceso.demo()) {
       <span class="demo" title="Los cambios se descartan al reiniciar el servidor">Demo local</span>
     } @else if (acceso.editor()) {
       <button class="btn-quiet" (click)="acceso.salir()">Salir de edición</button>
@@ -15,6 +17,7 @@
     }
   </div>
 </header>
+@if (portfolio) { <aside class="aviso-demo">Demo interactiva · Puedes editar las fichas. Los cambios se descartan al recargar.</aside> }
 <main #contenido id="contenido" tabindex="-1"><router-outlet /></main>
 <footer class="wrap"><span>Olimpo</span><span>Jorge Pallol Trigueros</span></footer>
 <dialog #modalContainer aria-labelledby="modal-titulo" (cancel)="antesDeCerrar($event)"

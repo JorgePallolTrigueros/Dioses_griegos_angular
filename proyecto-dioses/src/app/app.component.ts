@@ -1,3 +1,4 @@
+import { muestra } from './services/demo-portfolio';
 import { ChangeDetectionStrategy } from '@angular/core';
 import { Component, ViewChild, ElementRef, inject } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
@@ -26,6 +27,7 @@ export class AppComponent {
   modalTitulo = '';
   modalComponente = '';
   title = 'proyecto-dioses';
+  readonly portfolio = !!muestra;
   acceso = inject(Acceso);
   errorAcceso = '';
 
