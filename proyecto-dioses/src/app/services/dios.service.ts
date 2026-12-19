@@ -1,28 +1,48 @@
+import { API } from './acceso';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { Dios, Mito, ModoTransporte, Actualente, Batalla, Bibliografia } from '../Modelos/dios.model';
+import { map, Observable } from 'rxjs';
+import { Dios, Mito, ModoTransporte, Actualente, Batalla, Bibliografia, Categoria } from '../Modelos/dios.model';
+
+interface CategoriaApi {
+  id: number;
+  nombre: string;
+  definicion: string | null;
+}
+
+function leerCategoria(fila: CategoriaApi): Categoria {
+  return { idCategoria: fila.id, Nombre: fila.nombre, definicion: fila.definicion ?? '' };
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class DiosService {
-  private baseUrl = 'http://localhost:8080/v1';
+  private readonly baseUrl = API;
 
   constructor(private http: HttpClient) {}
+
+  getCategoriaById(id: number): Observable<Categoria> {
+    return this.http.get<CategoriaApi>(`${this.baseUrl}/categorias/${id}`).pipe(map(leerCategoria));
+  }
+
+  addCategoria(categoria: Categoria): Observable<Categoria> {
+    return this.http.post<CategoriaApi>(`${this.baseUrl}/categorias`, categoria).pipe(map(leerCategoria));
+  }
+
+  updateCategoria(categoria: Categoria): Observable<Categoria> {
+    return this.http.put<CategoriaApi>(`${this.baseUrl}/categorias/${categoria.idCategoria}`, categoria)
+      .pipe(map(leerCategoria));
+  }
 
   // DIOS
   getDioses(): Observable<Dios[]> {
     return this.http.get<Dios[]>(`${this.baseUrl}/dios`);
   }
 
-
-
-  addDios(dios: Dios): Observable<Dios> {
+  addDios(dios: Omit<Dios, 'Id'>): Observable<Dios> {
     return this.http.post<Dios>(`${this.baseUrl}/dios`, dios);
   }
-
-
 
   deleteDios(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/dios/${id}`);
@@ -37,12 +57,12 @@ export class DiosService {
     return this.http.get<Mito>(`${this.baseUrl}/mito/${id}`);
   }
 
-  addMito(mito: any): Observable<Mito> {
+  addMito(mito: Omit<Mito, 'Id'>): Observable<Mito> {
     return this.http.post<Mito>(`${this.baseUrl}/mito`, mito);
   }
 
-  updateMito(mito: any): Observable<Mito> {
-    return this.http.put<Mito>(`${this.baseUrl}/mito/${mito.id}`, mito);
+  updateMito(mito: Mito): Observable<Mito> {
+    return this.http.put<Mito>(`${this.baseUrl}/mito/${mito.Id}`, mito);
   }
 
   deleteMito(id: number): Observable<void> {
@@ -58,11 +78,9 @@ export class DiosService {
     return this.http.get<ModoTransporte>(`${this.baseUrl}/modo_transporte/${id}`);
   }
 
-  addModoTransporte(modo: ModoTransporte): Observable<ModoTransporte> {
+  addModoTransporte(modo: Omit<ModoTransporte, 'Modo_TransporteId'>): Observable<ModoTransporte> {
     return this.http.post<ModoTransporte>(`${this.baseUrl}/modo_transporte`, modo);
   }
-
-
 
   deleteModoTransporte(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/modo_transporte/${id}`);
@@ -77,24 +95,17 @@ export class DiosService {
     return this.http.get<Batalla>(`${this.baseUrl}/batallas/${id}`);
   }
 
-  addBatalla(batalla: Batalla): Observable<Batalla> {
+  addBatalla(batalla: Omit<Batalla, 'BatallaId'>): Observable<Batalla> {
     return this.http.post<Batalla>(`${this.baseUrl}/batallas`, batalla);
   }
 
-
-
-  getDiosById(id: number): Observable<any> {
-    return this.http.get(`${this.baseUrl}/dios/${id}`);
+  getDiosById(id: number): Observable<Dios> {
+    return this.http.get<Dios>(`${this.baseUrl}/dios/${id}`);
   }
 
-  createDios(dios: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}/dios`, dios); // Solo un argumento
+  updateDios(id: number, dios: Omit<Dios, 'Id'>): Observable<Dios> {
+    return this.http.put<Dios>(`${this.baseUrl}/dios/${id}`, dios);
   }
-
-  updateDios(id: number, dios: any): Observable<any> {
-    return this.http.put(`${this.baseUrl}/dios/${id}`, dios); // Correcto: dos argumentos
-  }
-
 
   deleteBatalla(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/batallas/${id}`);
@@ -128,8 +139,6 @@ export class DiosService {
   updateBatalla(batalla: Batalla): Observable<Batalla> {
     return this.http.put<Batalla>(`${this.baseUrl}/batallas/${batalla.BatallaId}`, batalla);
   }
-  
-
 
   // Métodos para obtener datos por DiosId
   getMitosByDiosId(diosId: number): Observable<Mito[]> {
@@ -149,11 +158,20 @@ export class DiosService {
   }
 
   getBatallasByDiosId(diosId: number): Observable<Batalla[]> {
-    return this.http.get<Batalla[]>(`${this.baseUrl}/batallas/${diosId}`);
+    return this.http.get<Batalla[]>(`${this.baseUrl}/batallas/dios/${diosId}`);
   }
 
+  guardarBatallasDeDios(diosId: number, ids: number[]): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/diosbatallas/${diosId}`, { BatallasIds: ids });
+  }
 
+  desvincularBatalla(diosId: number, batallaId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/diosbatallas/${diosId}/${batallaId}`);
+  }
 
+  deleteActualente(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/actualentes/${id}`);
+  }
 
   // Obtener un Actualente por su ID
   getActualenteById(id: number): Observable<Actualente> {
@@ -161,7 +179,7 @@ export class DiosService {
   }
 
   // Crear un nuevo Actualente
-  addActualente(actualente: Actualente): Observable<Actualente> {
+  addActualente(actualente: Omit<Actualente, 'ActualenteId'>): Observable<Actualente> {
     return this.http.post<Actualente>(`${this.baseUrl}/actualentes`, actualente);
   }
 

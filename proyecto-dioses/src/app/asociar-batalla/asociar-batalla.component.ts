@@ -1,4 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { forkJoin } from 'rxjs';
 import { DiosService } from '../services/dios.service';
 import { Batalla } from '../Modelos/dios.model';
 import { FormsModule } from '@angular/forms';
@@ -6,6 +9,7 @@ import { CommonModule } from '@angular/common';
 import { ModalService } from '../services/modal.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-asociar-batalla',
   standalone: true,
   imports: [FormsModule, CommonModule],
@@ -13,39 +17,60 @@ import { ModalService } from '../services/modal.service';
   styleUrl: './asociar-batalla.component.css'
 })
 export class AsociarBatallaComponent implements OnInit {
-
   batallas: Batalla[] = [];
+  estado: 'cargando' | 'listo' | 'guardando' | 'guardado' | 'error' = 'cargando';
+  error = '';
+  private readonly datos: { diosId: number; alGuardar: () => void };
 
-  constructor(private diosService: DiosService, private modalService: ModalService) {}
+  constructor(
+    private diosService: DiosService,
+    private modalService: ModalService,
+    private destroyRef: DestroyRef
+  ) {
+    this.datos = this.modalService.obtenerDatos();
+  }
 
   ngOnInit(): void {
-    this.getBatallas();
-  }
+    if (!Number.isSafeInteger(this.datos?.diosId) || this.datos.diosId <= 0) {
+      this.estado = 'error';
+      this.error = 'No se pudo identificar al dios.';
+      return;
+    }
 
-  // Método para obtener la lista de batallas
-  getBatallas(): void {
-    this.diosService.getBatallas().subscribe(
-      (batallas) => {
-        // Agregamos el campo "seleccionada" como false por defecto
-        this.batallas = batallas.map(b => ({ ...b, seleccionada: false }));
+    forkJoin({
+      todas: this.diosService.getBatallas(),
+      asociadas: this.diosService.getBatallasByDiosId(this.datos.diosId)
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: ({ todas, asociadas }) => {
+        const ids = new Set(asociadas.map(b => b.BatallaId));
+        this.batallas = todas.map(b => ({ ...b, seleccionada: ids.has(b.BatallaId) }));
+        this.estado = 'listo';
       },
-      (error) => {
-        console.error('Error al obtener las batallas:', error);
+      error: () => {
+        this.estado = 'error';
+        this.error = 'No se pudieron cargar las batallas. Cierra y vuelve a abrir el formulario.';
       }
-    );
+    });
   }
 
-  // Método para obtener las batallas seleccionadas
   guardarSeleccion(): void {
-    const seleccionadas = this.batallas.filter(batalla => batalla.seleccionada);
-    console.log('Batallas seleccionadas:', seleccionadas);
-    const batallasIdSeleccionadas = seleccionadas.map(b => b.BatallaId);
-    console.log('Ids Seleccionados', batallasIdSeleccionadas);
-    // TODO: Hacer una peticion PUT al backend que se encargue de limpiar e insertar la relacion nueva seleccionada
-  }
+    if (this.estado !== 'listo') return;
 
-  cerrarModal() {
-    this.modalService.cerrarModal();
+    const ids = this.batallas.filter(b => b.seleccionada).map(b => b.BatallaId);
+    this.estado = 'guardando';
+    this.error = '';
+    this.diosService.guardarBatallasDeDios(this.datos.diosId, ids)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.estado = 'guardado';
+          this.datos.alGuardar();
+          this.modalService.cerrarModal();
+        },
+        error: () => {
+          this.estado = 'listo';
+          this.error = 'No se pudieron guardar las batallas. Vuelve a intentarlo.';
+        }
+      });
   }
-
 }

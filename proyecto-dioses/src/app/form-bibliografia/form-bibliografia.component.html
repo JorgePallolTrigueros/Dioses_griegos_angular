@@ -1,32 +1,15 @@
-<div class="form-container">
-  <h2 class="form-title">{{ bibliografiaId ? 'Editar' : 'Agregar' }} Bibliografía</h2>
-  <form (ngSubmit)="saveBibliografia()" class="form-content">
-    <div class="form-group">
-      <label for="referencia" class="form-label">Referencia:</label>
-      <input
-        type="text"
-        id="referencia"
-        name="referencia"
-        [(ngModel)]="referencia"
-        class="form-input"
-        required
-      />
-    </div>
+<form (ngSubmit)="guardar()">
+  <label class="form-label" for="referencia">Referencia bibliográfica</label>
+  <textarea id="referencia" name="referencia" rows="3" class="form-input"
+            [(ngModel)]="referencia" [disabled]="guardando" required></textarea>
 
-
-
-      <div class="form-actions">
-        <button type="submit" class="submit-btn">
-          Guardar
-        </button>
-        <button
-            type="button"
-            (click)="cerrarModal()"
-            class="cancel-btn"
-          >
-            Cancelar
-          </button>
-      </div>
-
-  </form>
-</div>
+  @if (error) {
+    <p role="alert">{{ error }}</p>
+  }
+  <div class="form-actions">
+    <button class="submit-btn" type="submit" [disabled]="!valido || guardando">
+      {{ guardando ? 'Guardando…' : 'Guardar' }}
+    </button>
+    <button class="cancel-btn" type="button" [disabled]="guardando" (click)="cancelar()">Cancelar</button>
+  </div>
+</form>

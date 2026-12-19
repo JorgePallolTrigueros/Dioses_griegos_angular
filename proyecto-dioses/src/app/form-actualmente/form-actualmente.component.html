@@ -1,46 +1,20 @@
-<div class="detalle-actualmente">
-  <h2 *ngIf="!actualenteId" class="form-title">Añadir Nuevo Actualente</h2>
-  <h2 *ngIf="actualenteId" class="form-title">Editar Actualente</h2>
+<form (ngSubmit)="guardar()">
+  <label class="form-label" for="estado">Estado</label>
+  <input id="estado" name="estado" type="text" class="form-input" minlength="3" aria-describedby="ayuda-estado"
+         [(ngModel)]="estado" [disabled]="guardando" required>
+  <small id="ayuda-estado">Mínimo de 3 caracteres.</small>
+  <label class="form-label" for="informacion">Información</label>
+  <textarea id="informacion" name="informacion" rows="4" class="form-input" maxlength="500"
+            [(ngModel)]="informacion" [disabled]="guardando" required></textarea>
+  <small>{{ informacion.length }} de 500 caracteres</small>
 
-  <form [formGroup]="actualenteForm" (ngSubmit)="submitForm()" class="form-container">
-    <div class="form-content">
-      <!-- Campo Estado -->
-      <label for="Estado" class="form-label">Estado</label>
-      <input
-        type="text"
-        id="Estado"
-        formControlName="Estado"
-        placeholder="Estado actual"
-        class="form-input"
-      />
-      <div *ngIf="actualenteForm.get('Estado')?.invalid && actualenteForm.get('Estado')?.touched">
-        <small class="error">El estado es obligatorio y debe tener al menos 3 caracteres.</small>
-      </div>
-
-      <!-- Campo Información -->
-      <label for="Informacion" class="form-label">Información</label>
-      <textarea
-        id="Informacion"
-        formControlName="Informacion"
-        placeholder="Información adicional"
-        class="form-textarea"
-      ></textarea>
-      <div *ngIf="actualenteForm.get('Informacion')?.invalid && actualenteForm.get('Informacion')?.touched">
-        <small class="error">La información es obligatoria y no puede exceder los 500 caracteres.</small>
-      </div>
-    </div>
-
-    <div class="form-actions">
-      <button type="submit" class="submit-btn">
-        {{ actualenteId ? 'Actualizar' : 'Guardar' }}
-      </button>
-      <button
-        type="button"
-        (click)="cerrarModal()"
-        class="cancel-btn"
-      >
-        Cancelar
-      </button>
-    </div>
-  </form>
-</div>
+  @if (error) {
+    <p role="alert">{{ error }}</p>
+  }
+  <div class="form-actions">
+    <button class="submit-btn" type="submit" [disabled]="!valido || guardando">
+      {{ guardando ? 'Guardando…' : 'Guardar' }}
+    </button>
+    <button class="cancel-btn" type="button" [disabled]="guardando" (click)="cancelar()">Cancelar</button>
+  </div>
+</form>

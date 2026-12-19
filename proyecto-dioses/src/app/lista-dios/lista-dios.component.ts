@@ -1,73 +1,75 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { Dios } from '../Modelos/dios.model';
 import { DiosService } from '../services/dios.service';
-import { Router } from '@angular/router';
-import { NgxPaginationModule } from 'ngx-pagination'; // Importa NgxPaginationModule
 import { ModalService } from '../services/modal.service';
+import { Acceso } from '../services/acceso';
+
+function normalizar(texto: string): string {
+  return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+}
 
 @Component({
   selector: 'app-lista-dios',
-  standalone: true,
-  imports: [CommonModule, FormsModule, NgxPaginationModule], // Agrega NgxPaginationModule aquí
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [FormsModule, RouterLink],
   templateUrl: './lista-dios.component.html',
-  styleUrls: ['./lista-dios.component.css'],
+  styleUrl: './lista-dios.component.css'
 })
-export class ListaDiosComponent implements OnInit {
-  dioses: any[] = [];
-  filteredDioses: any[] = [];
-  currentPage = 1;
-  itemsPerPage = 12; // 3 filas de 4 dioses
-  categories: string[] = ['Todos', 'Mitología Griega', 'Mitología Romana', 'Mitología Egipcia']; // Ejemplo de categorías
-  selectedCategory = 'Todos';
+export class ListaDiosComponent {
+  private api = inject(DiosService);
+  private modal = inject(ModalService);
+  acceso = inject(Acceso);
+  dioses: Dios[] = [];
+  resultados: Dios[] = [];
+  categorias: string[] = [];
+  busqueda = '';
+  categoria = '';
+  limite = 12;
+  cargando = false;
+  error = '';
 
-  constructor(private diosService: DiosService, private router: Router, private modalService: ModalService) {}
+  ngOnInit() { this.cargar(); }
 
-  ngOnInit(): void {
-    this.getDioses();
-  }
-
-  getDioses(): void {
-    this.diosService.getDioses().subscribe(
-      (data) => {
-        this.dioses = data;
-        this.applyFilter();
+  cargar() {
+    this.cargando = true;
+    this.error = '';
+    this.api.getDioses().subscribe({
+      next: datos => {
+        this.dioses = datos;
+        this.categorias = [...new Set(datos.flatMap(d => [d.Mitologia, d.Clase]).filter((s): s is string => !!s))].sort();
+        if (!this.categorias.includes(this.categoria)) this.categoria = '';
+        this.filtrar();
+        this.cargando = false;
       },
-      (error) => {
-        console.error('Error al obtener la lista de dioses:', error);
+      error: () => {
+        this.cargando = false;
+        this.error = 'No se pudo cargar el catálogo. Comprueba que la API está en marcha.';
       }
-    );
-  }
-
-  applyFilter(): void {
-    if (this.selectedCategory === 'Todos') {
-      this.filteredDioses = this.dioses;
-    } else {
-      this.filteredDioses = this.dioses.filter(dios => dios.Mitologia === this.selectedCategory);
-    }
-  }
-
-  onPageChange(page: number): void {
-    this.currentPage = page;
-  }
-
-  viewDiosDetails(diosId: number): void {
-    this.router.navigate(['/dios', diosId]);
-  }
-
-  editDios(diosId: number): void {
-    // Redirigir a la página de edición
-    this.router.navigate(['/editar-dios', diosId]);
-  }
-
-  deleteDios(diosId: number): void {
-    // Lógica para eliminar el dios
-    this.diosService.deleteDios(diosId).subscribe(() => {
-      this.getDioses();
     });
   }
 
-  anadirDios(): void {
-    this.modalService.abrirModal('form-dios', 'Editar Dios');
+  filtrar() {
+    this.limite = 12;
+    const texto = normalizar(this.busqueda);
+    this.resultados = this.dioses.filter(d =>
+      (!this.categoria || d.Mitologia === this.categoria || d.Clase === this.categoria) &&
+      normalizar([d.Name, d.Descripcion, d.Simbolo, d.Poderes].join(' ')).includes(texto)
+    );
+  }
+
+  editar(diosId?: number) {
+    this.modal.abrirModal('form-dios', diosId ? 'Editar ficha' : 'Añadir divinidad', {
+      diosId, alGuardar: () => { this.busqueda = this.categoria = ''; this.cargar(); }
+    });
+  }
+
+  eliminar(dios: Dios) {
+    if (!confirm('¿Eliminar la ficha de ' + dios.Name + ' y sus vínculos? Esta acción es permanente.')) return;
+    this.api.deleteDios(dios.Id).subscribe({
+      next: () => this.cargar(),
+      error: () => this.error = 'No se ha podido eliminar la ficha. Revisa sus vínculos.'
+    });
   }
 }

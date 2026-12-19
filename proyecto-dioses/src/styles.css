@@ -1,1 +1,98 @@
-/* You can add global styles to this file, and also import other style files */
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body, h1, h2, h3, p { margin:0; }
+body { line-height:1.55; }
+h1, h2, h3 { line-height:1.18; }
+p { margin-bottom:1rem; }
+button, select { cursor:pointer; }
+fieldset { min-width:0; margin:0; padding:0; border:0; }
+.visually-hidden, .visually-hidden-focusable:not(:focus) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.mt-2 { margin-top:.5rem; }
+.mt-3,.mt-4 { margin-top:1.25rem; }
+body:has(dialog[open]) { overflow:hidden; }
+dialog { background:var(--panel); color:var(--text); padding:0; border:1px solid var(--line); border-radius:14px; width:min(92vw,530px); max-height:88dvh; }
+dialog[open] { animation:entrada .25s ease-out; }
+dialog::backdrop { background:#011013be; backdrop-filter:blur(6px); }
+.modal-body,.modal-header { padding:20px 24px; }
+.modal-header { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+.btn-close { font-size:1.8rem; line-height:1; background:transparent; color:var(--gold); border:0; }
+.list-group { padding:0; list-style:none; margin:0; }
+.list-group-item label { padding:12px 0; border-bottom:1px solid var(--line); }
+:root {
+  color-scheme: dark;
+  --gold: #ecc689;
+  --muted: #aec1bf;
+  --line: #c3cdc33b;
+  --panel: #102124;
+  --ink: #071416;
+  --text: #fcf6e9;
+}
+body { background:var(--ink); color:var(--text); font-family:system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+main { min-height:75vh; }
+.wrap { width:min(88%,1320px); margin-inline:auto; }
+a { color:inherit; text-decoration:none; }
+h1,h2,h3 { font-family:Georgia,'Times New Roman',serif; font-weight:400; letter-spacing:-.025em; }
+h2 { font-size:clamp(1.95rem,3vw,2.85rem); }
+button, input, select, textarea { font:inherit; color:inherit; }
+:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+button:disabled { opacity:.58; cursor:not-allowed; }
+button { transition:background-color .2s, color .2s, border-color .2s; }
+.btn-gold,.btn-quiet,.submit-btn,.cancel-btn { border-radius:7px; padding:10px 18px; font-size:.95rem; font-weight:550; border:1px solid var(--line); line-height:1.45; }
+.btn-gold,.submit-btn { color:#17201f; background:var(--gold); border-color:var(--gold); }
+.btn-gold:hover,.submit-btn:hover { background:#ffe3ab; }
+.btn-quiet,.cancel-btn { background:transparent; color:var(--text); }
+.btn-quiet:hover,.cancel-btn:hover { color:var(--gold); border-color:var(--gold); }
+.rotulo { display:flex; gap:14px; align-items:center; font-size:.76rem; letter-spacing:.23em; text-transform:uppercase; font-weight:600; color:var(--gold); }
+.rotulo::before { content:''; width:38px; height:1px; background:var(--gold); }
+.herramientas { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding-block:36px 25px; }
+.herramientas h2 { margin:0 auto 0 0; }
+.buscar,.herramientas select,.form-input { padding:0 15px; display:flex; align-items:center; gap:10px; height:45px; background:#0e2023; border:1px solid var(--line); border-radius:7px; font-size:.93rem; }
+.buscar:focus-within { border-color:var(--gold); }
+.buscar svg { width:20px; color:var(--muted); }
+.buscar input { outline:none; background:none; border:none; width:13rem; min-width:0; }
+::placeholder { color:#a0b1b2; opacity:1; }
+.herramientas select { cursor:pointer; padding-right:8px; max-width:100%; }
+.modal-title { font-size:1.85rem; }
+.form-label { display:block; margin:.9rem 0 .45rem; color:var(--text); }
+.form-input { display:block; width:100%; padding:10px 12px; height:auto; background:#071619; color:var(--text); }
+textarea.form-input { min-height:6rem; }
+.form-actions { display:flex; gap:.75rem; margin-top:1.5rem; }
+[role=alert] { color:#ffbba6; margin:1rem 0; }
+.list-group-item label { display:flex; align-items:center; gap:14px; cursor:pointer; }
+input[type=checkbox] { width:18px; height:18px; accent-color:var(--gold); }
+.modal-body small { color:var(--muted); }
+@keyframes entrada { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+.portada .wrap, app-dios article, app-batalla-list section { animation:entrada .7s ease-out backwards; }
+@media (max-width:980px) {
+  .herramientas h2 { flex-basis:100%; }
+  .buscar { flex:1; min-width:190px; }
+  .buscar input { width:100%; }
+}
+@media (max-width:650px) {
+  .wrap { width:91%; }
+  .herramientas { padding-block:25px 20px; gap:10px; }
+  .buscar { flex-basis:100%; }
+  .herramientas select { flex:1; min-width:0; }
+  .herramientas button { padding-inline:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}
+.portada { position:relative; isolation:isolate; display:grid; align-items:center; min-height:clamp(355px,31vw,510px); border-bottom:1px solid var(--line); overflow:hidden; }
+.paisaje, .portada::before { position:absolute; inset:0; width:100%; height:100%; z-index:-2; object-fit:cover; object-position:66% 43%; }
+.portada::before { content:''; z-index:-1; background:linear-gradient(90deg,#03101288,transparent 65%),linear-gradient(transparent 78%,#07131488); }
+.portada .wrap { padding-block:40px; }
+.portada h1 { font-size:clamp(3.3rem,6.3vw,7.1rem); margin:18px 0; line-height:1; letter-spacing:-.045em; }
+.portada em, .explorar { color:var(--gold); }
+.portada p { max-width:min(43%,455px); color:#d5ddda; font-size:clamp(1rem,1.3vw,1.2rem); line-height:1.55; }
+.explorar { display:inline-flex; align-items:center; gap:13px; font-size:.94rem; font-weight:550; margin-top:10px; }
+.explorar span { font-size:1.3em; transition:transform .28s; }
+.explorar:hover span { transform:translateY(4px); }
+@media (max-width:700px) {
+  .portada { min-height:445px; align-items:end; }
+  .paisaje { object-position:76% 10%; height:78%; }
+  .portada::before { background:linear-gradient(transparent 23%,#051316 75%); }
+  .portada .wrap { padding-block:180px 25px; }
+  .portada p { max-width:32rem; margin-bottom:0; }
+  .portada h1 { font-size:clamp(2.6rem,10vw,4rem); }
+}

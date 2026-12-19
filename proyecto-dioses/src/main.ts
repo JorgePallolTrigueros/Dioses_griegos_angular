@@ -1,13 +1,15 @@
+import { provideZoneChangeDetection } from '@angular/core';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { bootstrapApplication } from '@angular/platform-browser';
+import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { AppComponent } from './app/app.component';
-import { provideRouter } from '@angular/router';
 import { routes } from './app/app.routes';
-import { importProvidersFrom } from '@angular/core';
-import { HttpClientModule } from '@angular/common/http';
+import { accesoInterceptor } from './app/services/acceso';
 
 bootstrapApplication(AppComponent, {
   providers: [
-    provideRouter(routes),  // Configura las rutas aquí
-    importProvidersFrom(HttpClientModule) // Proveer HttpClientModule
+    provideZoneChangeDetection(),
+    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
+    provideHttpClient(withInterceptors([accesoInterceptor]))
   ]
-}).catch((err) => console.error(err));
+}).catch(err => console.error(err));

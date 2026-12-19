@@ -29,6 +29,10 @@ export class ModalService {
     }
   }
 
+  limpiarDatos() {
+    this.modalData = null;
+  }
+
   obtenerDatos(): any {
     return this.modalData;
   }

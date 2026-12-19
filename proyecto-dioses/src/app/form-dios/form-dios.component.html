@@ -1,107 +1,41 @@
-<div class="detalle-dios">
-  <h2 class="form-title">{{ diosId ? 'Editar' : 'Añadir Nuevo' }} Dios</h2>
+<form [class.pagina]="!enModal" (ngSubmit)="guardar()">
+  @if (!enModal) {
+    <h1>{{ id ? 'Editar ficha' : 'Añadir divinidad' }}</h1>
+  }
+  @if (estado === 'cargando') {
+    <p role="status">Cargando ficha…</p>
+  }
+  @if (estado === 'listo' || estado === 'guardando') {
+    <fieldset [disabled]="estado === 'guardando'">
+      <label class="form-label" for="Name">Nombre (obligatorio)</label>
+      <input class="form-input" id="Name" name="Name" [(ngModel)]="dios.Name" maxlength="255" required>
+      <label class="form-label" for="Descripcion">Descripción</label>
+      <textarea class="form-input" id="Descripcion" name="Descripcion" rows="3"
+                [(ngModel)]="dios.Descripcion"></textarea>
+      <div class="campos">
+        @for (campo of campos; track campo.clave) {
+          <div>
+            <label class="form-label" [for]="campo.clave">{{ campo.titulo }}</label>
+            <input class="form-input" [id]="campo.clave" [name]="campo.clave" [(ngModel)]="dios[campo.clave]">
+          </div>
+        }
+      </div>
+      <label class="form-label" for="Fotografia">Retrato</label>
+      <input class="form-input" id="Fotografia" name="Fotografia" [(ngModel)]="dios.Fotografia"
+             placeholder="Archivo local o dirección https://…">
+      <label class="form-label" for="Id_mitologia">Identificador de mitología (opcional)</label>
+      <input class="form-input" type="number" min="1" step="1" id="Id_mitologia" name="Id_mitologia"
+             [(ngModel)]="dios.Id_mitologia">
+      @if (!mitologiaValida) { <p role="alert">Escribe un número entero positivo.</p> }
+    </fieldset>
+  }
 
-  <form [formGroup]="diosForm" (ngSubmit)="submitForm()" class="form-content">
-    <div class="form-group">
-      <label for="Name" class="form-label">Nombre</label>
-      <input
-        type="text"
-        id="Name"
-        formControlName="Name"
-        placeholder="Nombre del Dios"
-        class="form-input"
-      />
-
-      <label for="Origen" class="form-label">Origen</label>
-      <input
-        type="text"
-        id="Origen"
-        formControlName="Origen"
-        placeholder="Origen"
-        class="form-input"
-      />
-
-      <label for="Descripcion" class="form-label">Descripción</label>
-      <textarea
-        id="Descripcion"
-        formControlName="Descripcion"
-        placeholder="Descripción"
-        class="form-input"
-      ></textarea>
-
-      <label for="Simbolo" class="form-label">Símbolo</label>
-      <input
-        type="text"
-        id="Simbolo"
-        formControlName="Simbolo"
-        placeholder="Símbolo"
-        class="form-input"
-      />
-
-      <label for="Poderes" class="form-label">Poderes</label>
-      <input
-        type="text"
-        id="Poderes"
-        formControlName="Poderes"
-        placeholder="Poderes"
-        class="form-input"
-      />
-
-      <label for="Genero" class="form-label">Género</label>
-      <select id="Genero" formControlName="Genero" class="form-select">
-        <option value="">Selecciona</option>
-        <option value="Masculino">Masculino</option>
-        <option value="Femenino">Femenino</option>
-      </select>
-
-      <label for="Clase" class="form-label">Clase</label>
-      <input
-        type="text"
-        id="Clase"
-        formControlName="Clase"
-        placeholder="Clase"
-        class="form-input"
-      />
-
-      <label for="Mitologia" class="form-label">Mitología</label>
-      <input
-        type="text"
-        id="Mitologia"
-        formControlName="Mitologia"
-        placeholder="Mitología"
-        class="form-input"
-      />
-
-      <label for="Fotografia" class="form-label">Fotografía</label>
-      <input
-        type="text"
-        id="Fotografia"
-        formControlName="Fotografia"
-        placeholder="URL de la Fotografía"
-        class="form-input"
-      />
-
-      <label for="Id_mitologia" class="form-label">ID Mitología</label>
-      <input
-        type="number"
-        id="Id_mitologia"
-        formControlName="Id_mitologia"
-        placeholder="ID Mitología (opcional)"
-        class="form-input"
-      />
-    </div>
-
-    <div class="form-actions">
-      <button type="submit" class="submit-btn">
-        {{ diosId ? 'Actualizar' : 'Crear' }}
-      </button>
-      <button
-        type="button"
-        (click)="cerrarModal()"
-        class="cancel-btn"
-      >
-        Cancelar
-      </button>
-    </div>
-  </form>
-</div>
+  @if (error) { <p role="alert">{{ error }}</p> }
+  <div class="form-actions">
+    <button class="submit-btn" type="submit"
+            [disabled]="estado !== 'listo' || !dios.Name.trim() || !mitologiaValida">
+      {{ estado === 'guardando' ? 'Guardando…' : 'Guardar' }}
+    </button>
+    <button class="cancel-btn" type="button" [disabled]="estado === 'guardando'" (click)="cancelar()">Cancelar</button>
+  </div>
+</form>
